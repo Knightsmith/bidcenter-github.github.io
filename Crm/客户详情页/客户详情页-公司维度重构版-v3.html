@@ -1,0 +1,2900 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>客户详情 · 大土豆有限责任公司 - 采招CRM系统</title>
+<style>
+/* =========================================================
+   采招CRM · 客户详情页（公司维度重构版 v3）
+   设计基调：现代浅色 SaaS —— 浅色画布 + 白卡片 + 靛蓝主色 + 深色导航
+   ========================================================= */
+:root{
+  --bg:#f4f6fa;
+  --surface:#ffffff;
+  --surface-2:#f8fafc;
+  --line:#e6e9ef;
+  --line-strong:#d8dde7;
+  --ink:#0f172a;
+  --ink-2:#475569;
+  --ink-3:#7c879b;
+  --ink-4:#9aa4b6;
+  --brand:#4f46e5;
+  --brand-hover:#4338ca;
+  --brand-soft:#eef2ff;
+  --brand-line:#c7d0fd;
+  --ok:#0e9f6e;
+  --ok-soft:#e7f7f1;
+  --warn:#d97706;
+  --warn-soft:#fdf3e3;
+  --danger:#e11d48;
+  --danger-soft:#fdeaef;
+  --info:#0284c7;
+  --info-soft:#e6f4fd;
+  --nav:#0f172a;
+  --nav-2:#182338;
+  --radius:12px;
+  --radius-sm:8px;
+  --shadow:0 1px 2px rgba(16,24,40,.05);
+  --shadow-md:0 8px 24px -8px rgba(16,24,40,.16);
+  --shadow-lg:0 24px 56px -16px rgba(16,24,40,.28);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:"Segoe UI",-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+  font-size:14px;line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+a{color:var(--brand);text-decoration:none}
+svg{display:block}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#cfd6e2;border-radius:8px;border:3px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background:#b3bccd;background-clip:content-box;border:3px solid transparent}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ============ 应用骨架 ============ */
+.app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
+.app.nav-collapsed{grid-template-columns:68px minmax(0,1fr)}
+
+/* ---- 深色侧栏 ---- */
+.sidebar{
+  background:linear-gradient(180deg,var(--nav) 0%,#0b1220 100%);
+  color:#cbd5e1;position:sticky;top:0;height:100vh;
+  display:flex;flex-direction:column;z-index:50;overflow:hidden;
+}
+.brand{display:flex;align-items:center;gap:10px;padding:16px 16px 14px;border-bottom:1px solid rgba(255,255,255,.07)}
+.brand-logo{
+  width:30px;height:30px;border-radius:9px;flex:0 0 auto;
+  background:linear-gradient(135deg,#6366f1,#4f46e5);
+  display:grid;place-items:center;color:#fff;font-size:13px;font-weight:700;letter-spacing:-.5px;
+}
+.brand-name{font-size:14.5px;font-weight:600;color:#f1f5f9;white-space:nowrap}
+.brand-name em{font-style:normal;color:#818cf8}
+.nav-search{margin:12px 12px 6px;position:relative}
+.nav-search input{
+  width:100%;height:34px;border-radius:8px;border:1px solid rgba(255,255,255,.09);
+  background:rgba(255,255,255,.05);color:#e2e8f0;padding:0 10px 0 32px;font-size:13px;outline:none;
+}
+.nav-search input::placeholder{color:#64748b}
+.nav-search input:focus{border-color:#6366f1;background:rgba(99,102,241,.12)}
+.nav-search svg{position:absolute;left:9px;top:9px;width:15px;height:15px;color:#64748b}
+.nav-menu{flex:1;overflow-y:auto;padding:6px 8px 16px}
+.nav-menu::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);background-clip:content-box;border:3px solid transparent}
+.nav-group{margin-top:12px}
+.nav-group-title{
+  display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:11.5px;color:#64748b;
+  font-weight:600;letter-spacing:.4px;text-transform:none;cursor:pointer;user-select:none;
+}
+.nav-group-title .chev{margin-left:auto;width:14px;height:14px;transition:transform .18s}
+.nav-group.collapsed .chev{transform:rotate(-90deg)}
+.nav-group.collapsed .nav-items{display:none}
+.nav-item{
+  display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:8px;
+  color:#94a3b8;font-size:13.5px;cursor:pointer;white-space:nowrap;position:relative;
+}
+.nav-item svg{width:16px;height:16px;flex:0 0 auto;opacity:.85}
+.nav-item:hover{background:rgba(255,255,255,.06);color:#e2e8f0}
+.nav-item.active{background:rgba(99,102,241,.18);color:#c7d2fe;font-weight:600}
+.nav-item.active::before{content:"";position:absolute;left:-8px;top:7px;bottom:7px;width:3px;border-radius:0 3px 3px 0;background:#6366f1}
+.nav-item .badge{margin-left:auto;font-size:11px;background:#ef4444;color:#fff;border-radius:999px;padding:0 6px;line-height:17px}
+.nav-foot{border-top:1px solid rgba(255,255,255,.07);padding:8px}
+.nav-toggle{display:flex;align-items:center;gap:10px;height:32px;padding:0 10px;border-radius:8px;color:#64748b;font-size:12.5px;width:100%}
+.nav-toggle:hover{background:rgba(255,255,255,.06);color:#cbd5e1}
+.nav-toggle svg{width:15px;height:15px}
+.app.nav-collapsed .brand-name,.app.nav-collapsed .nav-search,
+.app.nav-collapsed .nav-group-title span,.app.nav-collapsed .nav-item span,
+.app.nav-collapsed .nav-item .badge,.app.nav-collapsed .nav-toggle span{display:none}
+.app.nav-collapsed .nav-item{justify-content:center;padding:0}
+.app.nav-collapsed .nav-group-title{justify-content:center}
+.app.nav-collapsed .brand{justify-content:center;padding:16px 8px 14px}
+
+/* ---- 顶栏 ---- */
+.main{display:flex;flex-direction:column;min-width:0}
+.topbar{
+  position:sticky;top:0;z-index:40;height:56px;flex:0 0 auto;
+  background:rgba(255,255,255,.9);backdrop-filter:saturate(160%) blur(8px);
+  border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:16px;padding:0 20px;
+}
+.crumbs{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-3);white-space:nowrap}
+.crumbs a{color:var(--ink-3)}
+.crumbs a:hover{color:var(--brand)}
+.crumbs .cur{color:var(--ink);font-weight:600}
+.crumbs .sep{color:#cbd5e1}
+.gsearch{
+  margin-left:auto;position:relative;width:min(360px,34vw);
+}
+.gsearch input{
+  width:100%;height:36px;border-radius:9px;border:1px solid var(--line-strong);
+  background:var(--surface-2);padding:0 62px 0 34px;font-size:13.5px;outline:none;transition:.15s;
+}
+.gsearch input:focus{background:#fff;border-color:var(--brand-line);box-shadow:0 0 0 3px rgba(99,102,241,.14)}
+.gsearch input::placeholder{color:var(--ink-4)}
+.gsearch .gs-ico{position:absolute;left:10px;top:10px;width:16px;height:16px;color:var(--ink-4)}
+.gsearch kbd{
+  position:absolute;right:8px;top:8px;height:20px;padding:0 6px;border-radius:5px;
+  background:#fff;border:1px solid var(--line-strong);color:var(--ink-4);font-size:11px;line-height:18px;font-family:inherit;
+}
+.top-util{display:flex;align-items:center;gap:6px}
+.icon-btn{
+  width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:var(--ink-2);
+  border:1px solid transparent;position:relative;transition:.15s;
+}
+.icon-btn:hover{background:var(--surface-2);border-color:var(--line)}
+.icon-btn svg{width:17px;height:17px}
+.icon-btn .dot{position:absolute;top:7px;right:8px;width:6px;height:6px;border-radius:50%;background:#ef4444;border:1.5px solid #fff}
+.top-user{display:flex;align-items:center;gap:9px;padding:4px 8px 4px 4px;border-radius:999px;border:1px solid var(--line);background:#fff}
+.top-user:hover{border-color:var(--line-strong)}
+.top-user .ava{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#0ea5e9);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+.top-user .nm{font-size:13px;font-weight:600}
+.top-user .dp{font-size:11.5px;color:var(--ink-3)}
+
+/* ---- 页面容器 ---- */
+.page{width:100%;max-width:1480px;margin:0 auto;padding:20px 24px 64px;min-width:0}
+
+/* ============ 通用组件 ============ */
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);
+}
+.card-head{
+  display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);
+}
+.card-title{font-size:14.5px;font-weight:650;letter-spacing:.1px}
+.card-sub{font-size:12.5px;color:var(--ink-3)}
+.card-head .right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.card-body{padding:16px 18px}
+.card-body.flush{padding:0}
+.card + .card{margin-top:16px}
+
+.btn{
+  display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:9px;
+  border:1px solid var(--line-strong);background:#fff;color:var(--ink-2);font-size:13.5px;font-weight:550;
+  white-space:nowrap;transition:.15s;
+}
+.btn svg{width:16px;height:16px}
+.btn:hover{border-color:#c2cad8;background:var(--surface-2);color:var(--ink)}
+.btn:active{transform:translateY(.5px)}
+.btn-primary{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 1px 2px rgba(79,70,229,.3)}
+.btn-primary:hover{background:var(--brand-hover);border-color:var(--brand-hover);color:#fff}
+.btn-soft{background:var(--brand-soft);border-color:transparent;color:var(--brand);font-weight:600}
+.btn-soft:hover{background:#e2e8ff;border-color:transparent;color:var(--brand-hover)}
+.btn-ghost{border-color:transparent;background:transparent}
+.btn-ghost:hover{background:var(--surface-2);border-color:transparent}
+.btn-danger{color:var(--danger);border-color:#f6c9d4;background:#fff}
+.btn-danger:hover{background:var(--danger-soft);border-color:#f19fb2;color:var(--danger)}
+.btn-sm{height:30px;padding:0 10px;font-size:12.5px;border-radius:8px;gap:6px}
+.btn-sm svg{width:14px;height:14px}
+.btn-xs{height:26px;padding:0 9px;font-size:12px;border-radius:7px}
+
+.tag{
+  display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:6px;
+  background:var(--surface-2);border:1px solid var(--line);color:var(--ink-2);
+  font-size:12px;font-weight:550;white-space:nowrap;
+}
+.tag .tdot{width:5px;height:5px;border-radius:50%;background:currentColor}
+.tag-success{background:var(--ok-soft);border-color:#c4ebdd;color:#067a56}
+.tag-warn{background:var(--warn-soft);border-color:#f6e0bb;color:#a4590a}
+.tag-danger{background:var(--danger-soft);border-color:#fbd0da;color:#be123c}
+.tag-info{background:var(--info-soft);border-color:#c8e7f8;color:#0369a1}
+.tag-brand{background:var(--brand-soft);border-color:var(--brand-line);color:var(--brand)}
+.tag-mute{color:var(--ink-3)}
+.cnt{
+  display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 6px;
+  border-radius:999px;background:#eef1f6;color:var(--ink-3);font-size:11.5px;font-weight:650;line-height:1;
+}
+.cnt.hot{background:var(--brand-soft);color:var(--brand)}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+.text-ok{color:var(--ok)}
+.text-warn{color:var(--warn)}
+.text-danger{color:var(--danger)}
+.text-muted{color:var(--ink-3)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;letter-spacing:-.2px}
+
+/* ---- 段落网格 ---- */
+.grid{display:grid;gap:16px}
+.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.grid-6{grid-template-columns:repeat(6,minmax(0,1fr))}
+.grid-12{grid-template-columns:repeat(12,minmax(0,1fr))}
+.span-2{grid-column:span 2}
+.span-3{grid-column:span 3}
+.span-4{grid-column:span 4}
+.span-6{grid-column:span 6}
+.span-8{grid-column:span 8}
+.span-12{grid-column:span 12}
+
+/* ---- 表格 ---- */
+.tbl-wrap{width:100%;overflow-x:auto}
+table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th{
+  text-align:left;background:var(--surface-2);color:var(--ink-3);font-weight:600;font-size:12.5px;
+  padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;z-index:1;
+}
+.tbl td{padding:11px 14px;border-bottom:1px solid #f0f2f6;vertical-align:middle;color:var(--ink-2)}
+.tbl tbody tr:last-child td{border-bottom:0}
+.tbl tbody tr:hover{background:#fafbfe}
+.tbl td:first-child,.tbl th:first-child{padding-left:18px}
+.tbl td:last-child,.tbl th:last-child{padding-right:18px}
+.tbl .strong{color:var(--ink);font-weight:600}
+.tbl .right{text-align:right}
+.tbl .empty{padding:36px 18px;text-align:center;color:var(--ink-4);font-size:13px}
+.tbl-lg td,.tbl-lg th{font-size:14px;padding-top:12px;padding-bottom:12px}
+.acct-cell{display:flex;align-items:center;gap:9px;min-width:0}
+.acct-cell .ava{
+  width:26px;height:26px;border-radius:8px;background:#eef1f7;color:var(--ink-2);
+  font-size:11.5px;font-weight:700;display:grid;place-items:center;flex:0 0 auto;
+}
+.acct-cell .l1{font-size:13.5px;color:var(--ink);font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acct-cell .l2{font-size:11.5px;color:var(--ink-4);line-height:1.3;white-space:nowrap}
+.op-links{display:flex;flex-wrap:wrap;gap:4px 10px}
+.op-link{font-size:13px;color:var(--brand);font-weight:550;white-space:nowrap}
+.op-link:hover{text-decoration:underline}
+.op-link.danger{color:var(--danger)}
+.empty-state{padding:44px 20px;text-align:center;color:var(--ink-4)}
+.empty-state svg{width:34px;height:34px;margin:0 auto 10px;opacity:.5}
+.empty-state p{margin:0;font-size:13px}
+
+/* ---- 键值表 ---- */
+.kvt{width:100%;border-collapse:collapse;font-size:13.5px}
+.kvt tr:nth-child(odd) td{background:#fbfcfe}
+.kvt th.k{
+  width:150px;text-align:left;font-weight:600;color:var(--ink-3);background:var(--surface-2);
+  padding:11px 14px;border-bottom:1px solid #f0f2f6;font-size:13px;
+}
+.kvt td.v{padding:11px 14px;border-bottom:1px solid #f0f2f6;color:var(--ink);font-weight:520}
+.kvt td.v strong{font-weight:680}
+.kvt tr:last-child th,.kvt tr:last-child td{border-bottom:0}
+.kvt .full th,.kvt .full td{width:auto}
+.kvt td.v.is-warn{color:var(--warn);font-weight:600}
+.kvt td.v.is-danger{color:var(--danger);font-weight:600}
+
+/* ---- 键值网格 ---- */
+.kv-grid{display:grid;gap:12px 22px}
+.kv-grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.kv-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kv-grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kv .k{font-size:12px;color:var(--ink-3);margin-bottom:3px}
+.kv .v{font-size:14px;color:var(--ink);font-weight:560;word-break:break-all}
+.kv .v.num{font-variant-numeric:tabular-nums}
+.kv .v strong{font-weight:700}
+
+/* ---- 进度条 ---- */
+.bar{height:6px;border-radius:999px;background:#eef1f6;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;background:var(--brand)}
+.bar i.ok{background:var(--ok)}
+.bar i.warn{background:var(--warn)}
+
+/* ---- 时间轴 ---- */
+.tl{position:relative;padding-left:4px}
+.tl-item{position:relative;padding:0 0 16px 20px;border-left:1px solid var(--line);margin-left:5px}
+.tl-item:last-child{padding-bottom:2px;border-left-color:transparent}
+.tl-item::before{
+  content:"";position:absolute;left:-4.5px;top:5px;width:8px;height:8px;border-radius:50%;
+  background:#cbd5e1;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);
+}
+.tl-item.blue::before{background:var(--brand);box-shadow:0 0 0 1px var(--brand-line)}
+.tl-item.green::before{background:var(--ok);box-shadow:0 0 0 1px #a9e0cd}
+.tl-item.orange::before{background:var(--warn);box-shadow:0 0 0 1px #f3d9a8}
+.tl-item.red::before{background:var(--danger);box-shadow:0 0 0 1px #f8c2ce}
+.tl-time{font-size:11.5px;color:var(--ink-4);font-variant-numeric:tabular-nums}
+.tl-title{font-size:13.5px;color:var(--ink);font-weight:600;margin-top:1px}
+.tl-desc{font-size:12.5px;color:var(--ink-3);margin-top:2px}
+.tl-tag{display:inline-block;margin-top:5px}
+
+/* ---- 页签 ---- */
+.tabs{
+  display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line);
+  margin-bottom:18px;overflow-x:auto;
+}
+.tabs::-webkit-scrollbar{height:0}
+.tab-btn{
+  position:relative;height:42px;padding:0 15px;font-size:14px;font-weight:560;color:var(--ink-3);
+  white-space:nowrap;display:inline-flex;align-items:center;gap:7px;transition:.15s;border-radius:8px 8px 0 0;
+}
+.tab-btn:hover{color:var(--ink);background:#f1f4f9}
+.tab-btn.active{color:var(--brand);font-weight:680}
+.tab-btn.active::after{content:"";position:absolute;left:9px;right:9px;bottom:-1px;height:2.5px;border-radius:3px;background:var(--brand)}
+.tab-btn.active .cnt{background:var(--brand-soft);color:var(--brand)}
+.tab-pane{display:none}
+.tab-pane.active{display:block;animation:fadeUp .22s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* ---- 子页签（胶囊式） ---- */
+.subtabs{display:inline-flex;gap:3px;padding:3px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px}
+.subtab{
+  height:30px;padding:0 13px;border-radius:8px;font-size:13px;font-weight:560;color:var(--ink-2);
+  display:inline-flex;align-items:center;gap:6px;transition:.15s;
+}
+.subtab:hover{color:var(--ink);background:#fff}
+.subtab.active{background:#fff;color:var(--brand);font-weight:650;box-shadow:var(--shadow);border:1px solid var(--line)}
+.sub-pane{display:none}
+.sub-pane.active{display:block;animation:fadeUp .2s ease}
+
+/* ---- 工具条 / 筛选 ---- */
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--line)}
+.toolbar .grow{flex:1}
+.field{position:relative}
+.field input,.field select,select.sel,input.inp,textarea.inp{
+  height:34px;border-radius:8px;border:1px solid var(--line-strong);background:#fff;
+  padding:0 11px;font-size:13.5px;outline:none;transition:.15s;color:var(--ink);
+}
+.field input{padding-left:32px;min-width:240px}
+.field input::placeholder{color:var(--ink-4)}
+.field input:focus,select.sel:focus,input.inp:focus,textarea.inp:focus{border-color:var(--brand-line);box-shadow:0 0 0 3px rgba(99,102,241,.14)}
+.field .f-ico{position:absolute;left:10px;top:9px;width:15px;height:15px;color:var(--ink-4)}
+select.sel{padding-right:28px;cursor:pointer;appearance:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%237c879b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>");
+  background-repeat:no-repeat;background-position:right 9px center;
+}
+.chips{display:inline-flex;gap:6px;flex-wrap:wrap}
+.chip{
+  height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--line-strong);background:#fff;
+  color:var(--ink-2);font-size:13px;display:inline-flex;align-items:center;gap:6px;transition:.15s;
+}
+.chip:hover{border-color:#c2cad8;color:var(--ink)}
+.chip.active{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+.chip .c{font-size:12px;opacity:.75;font-variant-numeric:tabular-nums}
+.count-note{font-size:12.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+
+/* ---- 抽屉 / 遮罩 / toast / 浮层 ---- */
+.mask{position:fixed;inset:0;background:rgba(15,23,42,.44);opacity:0;pointer-events:none;transition:opacity .2s;z-index:80}
+.mask.show{opacity:1;pointer-events:auto}
+.drawer{
+  position:fixed;top:0;right:0;height:100vh;width:440px;max-width:92vw;background:#fff;z-index:90;
+  transform:translateX(102%);transition:transform .26s cubic-bezier(.32,.72,0,1);
+  display:flex;flex-direction:column;box-shadow:var(--shadow-lg);
+}
+.drawer.show{transform:none}
+.drawer-head{
+  display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line);
+  font-size:15px;font-weight:650;
+}
+.drawer-head .x{margin-left:auto;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--ink-3)}
+.drawer-head .x:hover{background:var(--surface-2);color:var(--ink)}
+.drawer-sub{padding:11px 18px;background:var(--surface-2);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+.drawer-body{flex:1;overflow-y:auto;padding:16px 18px}
+.drawer-foot{padding:13px 18px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end}
+.nav-toast{
+  position:fixed;left:50%;bottom:34px;transform:translate(-50%,16px);z-index:120;
+  background:#0f172a;color:#fff;font-size:13.5px;padding:10px 18px;border-radius:10px;
+  box-shadow:var(--shadow-lg);opacity:0;pointer-events:none;transition:.22s;max-width:80vw;
+}
+.nav-toast.show{opacity:1;transform:translate(-50%,0)}
+.pop{
+  position:fixed;z-index:110;background:#fff;border:1px solid var(--line);border-radius:12px;
+  box-shadow:var(--shadow-md);padding:6px;min-width:190px;display:none;
+}
+.pop.show{display:block;animation:fadeUp .16s ease}
+.pop-item{
+  display:flex;align-items:center;gap:9px;height:36px;padding:0 10px;border-radius:8px;
+  font-size:13.5px;color:var(--ink-2);cursor:pointer;width:100%;text-align:left;
+}
+.pop-item:hover{background:var(--surface-2);color:var(--ink)}
+.pop-item.danger{color:var(--danger)}
+.pop-item.danger:hover{background:var(--danger-soft)}
+.pop-sep{height:1px;background:var(--line);margin:5px 4px}
+.pop-label{font-size:11.5px;color:var(--ink-4);padding:7px 10px 4px;font-weight:600}
+.fab{
+  position:fixed;right:26px;bottom:26px;z-index:70;height:44px;padding:0 20px;border-radius:999px;
+  background:var(--brand);color:#fff;font-size:14px;font-weight:650;display:inline-flex;align-items:center;gap:8px;
+  box-shadow:0 12px 26px -8px rgba(79,70,229,.55);transition:.18s;
+}
+.fab:hover{background:var(--brand-hover);transform:translateY(-2px)}
+.fab svg{width:17px;height:17px}
+
+/* ---- 表单 ---- */
+.form-row{margin-bottom:14px}
+.form-row label{display:block;font-size:12.5px;color:var(--ink-2);font-weight:600;margin-bottom:6px}
+.form-row label .req{color:var(--danger);margin-left:2px}
+.form-row label .hint{font-weight:400;color:var(--ink-4);margin-left:6px}
+.form-row .inp,.form-row textarea,.form-row select{width:100%}
+.form-row textarea.inp{height:auto;min-height:84px;padding:9px 11px;line-height:1.6;resize:vertical}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.tag-pick{display:flex;flex-wrap:wrap;gap:7px}
+.tag-pick .tp{
+  height:28px;padding:0 11px;border-radius:999px;border:1px dashed var(--line-strong);
+  background:#fff;font-size:12.5px;color:var(--ink-3);transition:.15s;
+}
+.tag-pick .tp:hover{border-color:var(--brand-line);color:var(--brand)}
+.tag-pick .tp.on{border-style:solid;background:var(--brand-soft);border-color:var(--brand-line);color:var(--brand);font-weight:600}
+.form-err{
+  display:none;margin:-4px 0 12px;padding:8px 11px;border-radius:8px;background:var(--danger-soft);
+  color:#be123c;font-size:12.5px;border:1px solid #fbd0da;
+}
+.form-err.show{display:block}
+</style>
+<style>
+/* ============ 模块样式 ============ */
+/* ---- 顶部客户头（精简：1 行信息 + 2 个标签 + 2 个动作） ---- */
+.hero{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:16px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+}
+.hero-logo{
+  width:46px;height:46px;border-radius:12px;flex:0 0 auto;color:#fff;font-size:15px;font-weight:700;
+  background:linear-gradient(135deg,#6366f1,#4f46e5);display:grid;place-items:center;letter-spacing:-.5px;
+}
+.hero-main{min-width:0;flex:1}
+.hero-title-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.hero-title{font-size:19px;font-weight:700;letter-spacing:-.2px;color:var(--ink)}
+.hero-meta{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-top:7px;font-size:12.5px;color:var(--ink-3)}
+.hero-meta b{color:var(--ink-2);font-weight:600}
+.hero-meta .mi{display:inline-flex;align-items:center;gap:6px}
+.hero-meta .sep{width:1px;height:11px;background:var(--line-strong)}
+.grade-badge{
+  display:inline-flex;align-items:baseline;gap:1px;height:22px;padding:0 8px;border-radius:6px;
+  background:linear-gradient(135deg,#4f46e5,#6366f1);color:#fff;font-size:12.5px;font-weight:700;
+}
+.grade-badge i{font-style:normal;font-size:11px;font-weight:600;opacity:.9}
+.score-chip{
+  display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:6px;
+  background:var(--ok-soft);border:1px solid #c4ebdd;color:#067a56;font-size:12px;font-weight:600;
+}
+.score-chip b{font-size:13px;font-variant-numeric:tabular-nums}
+.score-chip em{font-style:normal;opacity:.7}
+.alert-dot{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:6px;background:var(--danger-soft);border:1px solid #fbd0da;color:#be123c;font-size:12px;font-weight:650}
+.alert-dot .p{width:6px;height:6px;border-radius:50%;background:var(--danger);box-shadow:0 0 0 0 rgba(225,29,72,.5);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 7px rgba(225,29,72,0)}100%{box-shadow:0 0 0 0 rgba(225,29,72,0)}}
+.hero-acts{display:flex;align-items:center;gap:9px;flex:0 0 auto}
+
+/* ---- 一行 4 个数字 KPI ---- */
+.kpi-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:14px}
+.kpi{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:13px 16px;display:flex;align-items:center;gap:12px;min-width:0;
+}
+.kpi .ico{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;flex:0 0 auto;background:var(--brand-soft);color:var(--brand)}
+.kpi .ico svg{width:17px;height:17px}
+.kpi .ico.ok{background:var(--ok-soft);color:var(--ok)}
+.kpi .ico.warn{background:var(--warn-soft);color:var(--warn)}
+.kpi .ico.danger{background:var(--danger-soft);color:var(--danger)}
+.kpi .body{min-width:0}
+.kpi .k{font-size:12px;color:var(--ink-3);display:flex;align-items:center;gap:6px}
+.kpi .v{font-size:21px;font-weight:720;letter-spacing:-.5px;line-height:1.25;font-variant-numeric:tabular-nums}
+.kpi .v em{font-style:normal;font-size:13px;color:var(--ink-4);font-weight:600;margin-left:2px}
+.kpi .sub{font-size:11.5px;color:var(--ink-4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---- 概览 4 张结论卡 ---- */
+.ov-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+@media (max-width:1080px){.ov-grid{grid-template-columns:minmax(0,1fr)}}
+.card-head .act{font-size:12.5px;color:var(--brand);font-weight:600;cursor:pointer}
+.card-head .act:hover{text-decoration:underline}
+/* 健康度 */
+.health{display:flex;gap:18px;align-items:flex-start}
+.health-score{flex:0 0 auto;text-align:center;padding-right:18px;border-right:1px solid var(--line)}
+.health-score .n{font-size:38px;font-weight:760;letter-spacing:-1.5px;line-height:1;font-variant-numeric:tabular-nums;color:var(--ink)}
+.health-score .n em{font-style:normal;font-size:14px;color:var(--ink-4);font-weight:600}
+.health-score .t{margin-top:7px}
+.health-dims{flex:1;min-width:0;display:grid;gap:9px}
+.dim{display:grid;grid-template-columns:104px minmax(0,1fr) 58px;align-items:center;gap:10px;font-size:12.5px}
+.dim .dn{color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dim .ds{text-align:right;color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dim .ds b{color:var(--ink);font-weight:650}
+.health-foot{display:flex;align-items:center;gap:10px;margin-top:13px;padding-top:12px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--ink-3)}
+/* 待办 */
+.todo{display:grid;gap:2px}
+.todo-item{display:flex;align-items:flex-start;gap:10px;padding:9px 8px;border-radius:9px;transition:.15s}
+.todo-item:hover{background:var(--surface-2)}
+.todo-item input[type=checkbox]{
+  appearance:none;width:17px;height:17px;border:1.5px solid var(--line-strong);border-radius:5px;
+  margin:2px 0 0;flex:0 0 auto;cursor:pointer;transition:.15s;position:relative;background:#fff;
+}
+.todo-item input[type=checkbox]:checked{background:var(--brand);border-color:var(--brand)}
+.todo-item input[type=checkbox]:checked::after{
+  content:"";position:absolute;left:5px;top:1.5px;width:4px;height:9px;
+  border:solid #fff;border-width:0 2px 2px 0;transform:rotate(42deg);
+}
+.todo-item .tx{min-width:0;flex:1}
+.todo-item .tt{font-size:13.5px;color:var(--ink);font-weight:560;line-height:1.45}
+.todo-item.done .tt{color:var(--ink-4);text-decoration:line-through}
+.todo-item .tm{font-size:11.5px;color:var(--ink-4);margin-top:2px;display:flex;gap:8px;align-items:center}
+.todo-item .due{font-weight:650}
+.todo-item .due.urgent{color:var(--danger)}
+.todo-item .due.soon{color:var(--warn)}
+/* 风险与机会 */
+.rr{display:grid;gap:9px}
+.rr-item{display:flex;gap:11px;align-items:flex-start;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2)}
+.rr-item .rb{width:3px;align-self:stretch;border-radius:3px;flex:0 0 auto;background:var(--brand)}
+.rr-item.risk{background:var(--danger-soft);border-color:#fbd0da}
+.rr-item.risk .rb{background:var(--danger)}
+.rr-item.chance{background:var(--ok-soft);border-color:#c4ebdd}
+.rr-item.chance .rb{background:var(--ok)}
+.rr-item .rt{font-size:13.5px;font-weight:650;color:var(--ink);line-height:1.45}
+.rr-item.risk .rt{color:#9f1239}
+.rr-item.chance .rt{color:#065f46}
+.rr-item .rd{font-size:12.5px;color:var(--ink-3);margin-top:3px;line-height:1.5}
+.rr-item .rl{margin-left:auto;flex:0 0 auto}
+/* 最近跟进 */
+.ev-list{display:grid;gap:0}
+.ev{display:flex;gap:12px;padding:11px 2px;border-bottom:1px solid #f0f2f6}
+.ev:last-child{border-bottom:0}
+.ev .et{width:64px;flex:0 0 auto;font-size:11.5px;color:var(--ink-4);font-variant-numeric:tabular-nums;padding-top:2px}
+.ev .eb{min-width:0;flex:1}
+.ev .eh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ev .ew{font-size:13px;font-weight:600;color:var(--ink)}
+.ev .es{font-size:13px;color:var(--ink-2);margin-top:3px;line-height:1.55}
+.ev .en{font-size:12.5px;color:var(--brand);margin-top:4px}
+
+/* ---- 表格默认 5 行 + 展开 ---- */
+.tbl-foot{padding:12px 18px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:10px}
+.tbl-more{font-size:13px;color:var(--brand);font-weight:600;display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;border:1px solid var(--brand-line);background:var(--brand-soft)}
+.tbl-more:hover{background:#e2e8ff}
+.tbl-more svg{width:14px;height:14px;transition:.2s}
+.tbl-more.open svg{transform:rotate(180deg)}
+tr.row-hidden{display:none}
+
+/* ---- 公司档案 ---- */
+.qual{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:1180px){.qual{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.qual-card{border:1px solid var(--line);border-radius:10px;padding:14px 15px;background:var(--surface-2);position:relative;overflow:hidden}
+.qual-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--brand)}
+.qual-card.lvl-a::before{background:#0e9f6e}
+.qual-card.lvl-b::before{background:#0284c7}
+.qual-card.lvl-c::before{background:#d97706}
+.qual-card .qn{font-size:14px;font-weight:650;color:var(--ink);line-height:1.4}
+.qual-card .qm{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.qual-card .qf{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--ink-3);margin-top:9px;padding-top:9px;border-top:1px dashed var(--line-strong)}
+.qual-card .qf b{color:var(--ink-2);font-weight:600}
+@media (max-width:760px){.qual{grid-template-columns:minmax(0,1fr)}}
+
+/* ---- 账户与联系人 ---- */
+.ct-split{display:grid;grid-template-columns:316px minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:1180px){.ct-split{grid-template-columns:minmax(0,1fr)}}
+.ct-left{position:sticky;top:72px}
+.ct-head{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.ct-head .t{font-size:14px;font-weight:650}
+.ct-tools{padding:11px 12px;border-bottom:1px solid var(--line);display:grid;gap:9px}
+.ct-tools .field input{width:100%;min-width:0}
+.ct-tools .row{display:flex;gap:8px;align-items:center}
+.ct-tools .row .field{flex:1}
+.ct-tools .row .field input{min-width:0}
+.ct-list{max-height:calc(100vh - 300px);overflow-y:auto;padding:6px}
+.ct-group{
+  font-size:11.5px;color:var(--ink-4);font-weight:650;padding:8px 8px 5px;display:flex;align-items:center;gap:8px;
+}
+.ct-group::after{content:"";flex:1;height:1px;background:var(--line)}
+.ct-item{
+  display:flex;gap:10px;padding:10px;border-radius:10px;cursor:pointer;position:relative;
+  border:1px solid transparent;transition:.14s;
+}
+.ct-item:hover{background:var(--surface-2)}
+.ct-item.on{background:var(--brand-soft);border-color:var(--brand-line)}
+.ct-item .ava{
+  width:34px;height:34px;border-radius:10px;flex:0 0 auto;display:grid;place-items:center;
+  background:#eef1f7;color:var(--ink-2);font-size:13px;font-weight:700;
+}
+.ct-item.unreg .ava{background:#f1f3f7;color:var(--ink-4)}
+.ct-item.on .ava{background:#dfe4ff;color:var(--brand)}
+.ct-item .b{min-width:0;flex:1}
+.ct-r1{display:flex;align-items:center;gap:6px;min-width:0}
+.ct-nm{font-size:14px;font-weight:620;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct-badge{flex:0 0 auto;height:17px;padding:0 5px;border-radius:4px;font-size:10.5px;font-weight:650;display:inline-flex;align-items:center;background:#e8eefc;color:#2f4bb7;border:1px solid #d4defa}
+.ct-badge.contact{background:#f1f3f7;color:var(--ink-3);border-color:#e6e9ef}
+.ct-badge.pin{background:#fff7ed;color:#c2410c;border-color:#fed7aa}
+.ct-r2{display:flex;align-items:center;gap:7px;margin-top:3px;font-size:12.5px;color:var(--ink-3)}
+.ct-r2 .ph{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ct-lvl{font-size:10.5px;padding:0 5px;height:16px;border-radius:4px;display:inline-flex;align-items:center;background:#e7f7f1;color:#067a56;border:1px solid #c4ebdd}
+.ct-lvl.free{background:#f1f3f7;color:var(--ink-4);border-color:#e6e9ef}
+.ct-r3{font-size:12px;color:var(--ink-4);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct-pin{
+  position:absolute;right:8px;top:9px;width:24px;height:24px;border-radius:7px;display:none;
+  place-items:center;color:var(--ink-4);background:#fff;border:1px solid var(--line);
+}
+.ct-item:hover .ct-pin{display:grid}
+.ct-pin:hover{color:var(--brand);border-color:var(--brand-line)}
+.ct-pin.on{display:grid;color:#c2410c;background:#fff7ed;border-color:#fed7aa}
+/* 右侧详情 */
+.ct-detail{min-width:0}
+.ct-d-head{display:flex;gap:14px;align-items:flex-start;padding:18px}
+.ct-d-ava{
+  width:52px;height:52px;border-radius:14px;flex:0 0 auto;display:grid;place-items:center;
+  background:linear-gradient(135deg,#6366f1,#4f46e5);color:#fff;font-size:19px;font-weight:700;
+}
+.ct-d-main{flex:1;min-width:0}
+.ct-d-name{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.ct-d-name .n{font-size:17.5px;font-weight:700;color:var(--ink)}
+.ct-d-sub{font-size:13px;color:var(--ink-3);margin-top:5px;display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center}
+.ct-d-acts{display:flex;gap:8px;flex-wrap:wrap;flex:0 0 auto}
+.ct-sec{border-top:1px solid var(--line);padding:15px 18px}
+.ct-sec-h{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.ct-sec-h .t{font-size:13.5px;font-weight:660;color:var(--ink)}
+.ct-sec-h .s{font-size:12px;color:var(--ink-4)}
+.ct-sec-h .r{margin-left:auto}
+.acct-box{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface-2)}
+.acct-box-h{display:flex;align-items:center;gap:9px;padding:10px 13px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.acct-box-h .id{font-size:13px;font-weight:650;color:var(--ink)}
+.acct-box-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:900px){.acct-box-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.acct-box-c{padding:10px 13px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-width:0}
+.acct-box-c .k{font-size:11.5px;color:var(--ink-4)}
+.acct-box-c .v{font-size:13.5px;color:var(--ink);font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.svc-row{display:flex;gap:8px;flex-wrap:wrap;padding:11px 13px}
+.svc{
+  display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;
+  background:#fff;border:1px solid var(--line);font-size:12px;color:var(--ink-4);
+}
+.svc .d{width:6px;height:6px;border-radius:50%;background:#cbd5e1}
+.svc.on{border-color:#c4ebdd;background:var(--ok-soft);color:#067a56;font-weight:600}
+.svc.on .d{background:var(--ok)}
+
+/* ---- 招投标业务 ---- */
+.bid-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media (max-width:980px){.bid-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bid-kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 16px}
+.bid-kpi .k{font-size:12.5px;color:var(--ink-3);display:flex;align-items:center;gap:7px}
+.bid-kpi .v{font-size:24px;font-weight:740;letter-spacing:-.6px;margin-top:5px;font-variant-numeric:tabular-nums}
+.bid-kpi .v em{font-style:normal;font-size:13px;color:var(--ink-4);font-weight:600;margin-left:3px}
+.bid-kpi .s{font-size:11.5px;color:var(--ink-4);margin-top:3px}
+.stage{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600}
+.stage .d{width:7px;height:7px;border-radius:50%;background:currentColor}
+.stage.s1{color:#0284c7}.stage.s2{color:#4f46e5}.stage.s3{color:#d97706}.stage.s4{color:#0e9f6e}.stage.s5{color:#94a3b8}
+.bar-mini{display:flex;align-items:center;gap:8px}
+.bar-mini .bar{flex:1;min-width:56px}
+.bar-mini .p{font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums;width:34px;text-align:right}
+
+/* ---- 跟进与动态 ---- */
+.fd-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:1180px){.fd-grid{grid-template-columns:minmax(0,1fr)}}
+.fd-filter{display:flex;gap:7px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--line);align-items:center}
+.feed{padding:6px 18px 16px}
+.feed-item{display:flex;gap:13px;padding:14px 0;border-bottom:1px solid #f0f2f6}
+.feed-item:last-child{border-bottom:0}
+.feed-ico{
+  width:32px;height:32px;border-radius:9px;flex:0 0 auto;display:grid;place-items:center;
+  background:var(--brand-soft);color:var(--brand);
+}
+.feed-ico svg{width:16px;height:16px}
+.feed-ico.ok{background:var(--ok-soft);color:var(--ok)}
+.feed-ico.warn{background:var(--warn-soft);color:var(--warn)}
+.feed-ico.mute{background:#f1f3f7;color:var(--ink-3)}
+.feed-b{min-width:0;flex:1}
+.feed-h{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.feed-t{font-size:13.5px;font-weight:650;color:var(--ink)}
+.feed-time{font-size:11.5px;color:var(--ink-4);margin-left:auto;font-variant-numeric:tabular-nums}
+.feed-d{font-size:13px;color:var(--ink-2);margin-top:4px;line-height:1.6}
+.feed-m{font-size:12px;color:var(--ink-4);margin-top:5px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sched{display:grid;gap:8px}
+.sched-row{display:flex;align-items:center;gap:11px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}
+.sched-row.today{background:var(--brand-soft);border-color:var(--brand-line)}
+.sched-row.weekend{opacity:.65}
+.sched-row .dt{font-size:12px;color:var(--ink-3);width:66px;flex:0 0 auto;font-variant-numeric:tabular-nums}
+.sched-row .dn{font-size:13px;color:var(--ink);font-weight:600;flex:1;min-width:0}
+.sched-row .dc{font-size:13px;font-weight:700;color:var(--brand);font-variant-numeric:tabular-nums}
+.sched-row .badge-day{font-size:10.5px;padding:1px 6px;border-radius:4px;background:var(--brand);color:#fff;font-weight:650}
+
+/* ---- 会员权益 / 空态小件 ---- */
+.mini-note{font-size:12.5px;color:var(--ink-3);background:var(--surface-2);border:1px dashed var(--line-strong);border-radius:9px;padding:9px 12px}
+
+/* ---- 响应式收敛 ---- */
+@media (max-width:1400px){.kpi-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1180px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .sidebar{display:none}
+  .hero-acts{width:100%}
+}
+@media (max-width:820px){
+  .kpi-strip{grid-template-columns:minmax(0,1fr)}
+  .page{padding:16px 14px 56px}
+  .ct-split{grid-template-columns:minmax(0,1fr)}
+  .ct-left{position:static}
+  .ct-list{max-height:340px}
+}
+</style>
+<style>
+/* ============ 分区（零页签 · 全平铺 · 锚点导航） ============ */
+.anchor-nav{
+  position:sticky;top:56px;z-index:35;background:rgba(255,255,255,.94);backdrop-filter:saturate(160%) blur(8px);
+  border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
+  display:flex;align-items:center;gap:2px;padding:0 8px;height:48px;margin-bottom:16px;overflow-x:auto;
+}
+.anchor-nav::-webkit-scrollbar{height:0}
+.anchor-nav a{
+  display:inline-flex;align-items:center;gap:7px;height:48px;padding:0 14px;position:relative;
+  font-size:13.5px;color:var(--ink-3);font-weight:560;white-space:nowrap;transition:.15s;
+}
+.anchor-nav a:hover{color:var(--ink);background:#f4f6fa}
+.anchor-nav a.active{color:var(--brand);font-weight:680}
+.anchor-nav a.active::after{
+  content:"";position:absolute;left:11px;right:11px;bottom:0;height:2.5px;border-radius:3px 3px 0 0;background:var(--brand);
+}
+.anchor-nav a .an-c{
+  font-size:11px;min-width:17px;height:17px;padding:0 5px;border-radius:999px;background:#eef1f6;
+  color:var(--ink-4);display:inline-flex;align-items:center;justify-content:center;font-weight:650;
+}
+.anchor-nav a.active .an-c{background:var(--brand-soft);color:var(--brand)}
+.anchor-nav .an-go{margin-left:auto;flex:0 0 auto;padding-right:12px;font-size:12.5px;color:var(--ink-4);cursor:pointer}
+.anchor-nav .an-go:hover{color:var(--brand)}
+
+/* ---- 顶部高亮结论条（画像 / 需求） ---- */
+.callout{
+  border-radius:var(--radius);padding:13px 18px;display:grid;gap:8px;
+  background:linear-gradient(180deg,#f2f7ff 0%,#eef4ff 100%);border:1px solid #cfe0fb;
+}
+.callout .co-line{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;line-height:1.6;color:#123a7a}
+.callout .co-line .co-k{
+  flex:0 0 auto;font-size:12px;font-weight:700;color:#fff;background:#2f6fe4;border-radius:5px;
+  padding:2px 8px;line-height:16px;margin-top:1px;
+}
+.callout .co-line .co-v b{font-weight:750;color:#0b4bb3}
+.callout .co-line.risk .co-k{background:#e11d48}
+.callout .co-line.risk .co-v{color:#9f1239}
+.callout .co-line.risk .co-v b{color:#be123c}
+.callout .co-line .co-act{margin-left:auto;flex:0 0 auto;font-size:12.5px;color:#2f6fe4;font-weight:620;cursor:pointer}
+.callout .co-line .co-act:hover{text-decoration:underline}
+
+/* ---- 分区骨架 ---- */
+.section{scroll-margin-top:118px;margin-bottom:20px}
+.section:last-of-type{margin-bottom:8px}
+.sec-head{display:flex;align-items:center;gap:11px;margin-bottom:11px}
+.sec-head .sec-no{
+  width:24px;height:24px;border-radius:7px;background:var(--brand-soft);color:var(--brand);
+  font-size:12px;font-weight:750;display:grid;place-items:center;flex:0 0 auto;
+}
+.sec-head .sec-t{font-size:16px;font-weight:700;letter-spacing:-.2px;color:var(--ink)}
+.sec-head .sec-s{font-size:12.5px;color:var(--ink-4)}
+.sec-head .sec-r{margin-left:auto;display:flex;align-items:center;gap:9px}
+.sec-line{flex:1;height:1px;background:var(--line);min-width:20px}
+
+/* ---- 三栏 key:value 平铺（新风格） ---- */
+.kv-rows{display:grid;gap:0}
+.kv-r{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 26px;padding:9px 18px;border-bottom:1px solid #f0f2f6}
+.kv-r:last-child{border-bottom:0}
+.kv-r.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.kv-r:hover{background:#fafbfe}
+.kv-i{display:flex;gap:8px;align-items:baseline;min-width:0;font-size:13.5px}
+.kv-i .k{color:var(--ink-3);flex:0 0 auto;white-space:nowrap}
+.kv-i .k::after{content:"："}
+.kv-i .v{color:var(--ink);font-weight:560;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kv-i .v.num{font-variant-numeric:tabular-nums}
+.kv-i .v.strong{font-weight:700}
+.kv-i .v.warn{color:var(--warn);font-weight:650}
+.kv-i .v.danger{color:var(--danger);font-weight:700}
+.kv-i .v.ok{color:var(--ok);font-weight:650}
+.kv-i .v .lnk{color:var(--brand);cursor:pointer;font-weight:600}
+.kv-i .v .lnk:hover{text-decoration:underline}
+.kv-i .v .cpy{
+  display:inline-grid;place-items:center;width:18px;height:18px;border-radius:5px;margin-left:5px;
+  color:var(--ink-4);vertical-align:-3px;
+}
+.kv-i .v .cpy:hover{background:var(--brand-soft);color:var(--brand)}
+.kv-i .v .cpy svg{width:12px;height:12px}
+@media (max-width:1180px){.kv-r{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.kv-r,.kv-r.two{grid-template-columns:minmax(0,1fr)}}
+
+/* ---- 区块内的两列 / 三列布局 ---- */
+.cols{display:grid;gap:16px}
+.cols.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cols.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cols.c21{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+.cols.c12{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr)}
+@media (max-width:1100px){.cols.c2,.cols.c3,.cols.c21,.cols.c12{grid-template-columns:minmax(0,1fr)}}
+.stack{display:grid;gap:16px}
+
+/* ---- 图例 / 小标题（区块内二级分组） ---- */
+.sub-h{
+  display:flex;align-items:center;gap:9px;padding:11px 18px;background:var(--surface-2);
+  border-bottom:1px solid var(--line);font-size:13px;font-weight:660;color:var(--ink-2);
+}
+.sub-h .s{font-size:12px;color:var(--ink-4);font-weight:500}
+.sub-h .r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.hr-dash{height:1px;background:repeating-linear-gradient(90deg,var(--line-strong) 0 6px,transparent 6px 12px);margin:0}
+</style>
+</head>
+<body>
+<div class="app" id="appShell">
+
+  <!-- ================= 深色侧栏 ================= -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">采</div>
+      <div class="brand-name">采招<em>CRM</em></div>
+    </div>
+    <div class="nav-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+      <input type="text" placeholder="搜索菜单" id="navSearch">
+    </div>
+    <nav class="nav-menu" id="navMenu">
+      <div class="nav-group">
+        <div class="nav-group-title"><span>工作台</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </div>
+        <div class="nav-items">
+          <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>销售工作台</span></div>
+          <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg><span>客服工作台</span><span class="badge">3</span></div>
+        </div>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-title"><span>线索管理</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </div>
+        <div class="nav-items">
+          <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M7 12h10M10 18h4"/></svg><span>线索列表</span></div>
+          <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg><span>线索池（公海）</span></div>
+          <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>我的线索</span></div>
+          <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg><span>跟进记录</span></div>
+          <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg><span>线索转客户</span></div>
+        </div>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-title"><span>客户库</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </div>
+        <div class="nav-items">
+          <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>客户列表</span></div>
+          <div class="nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V8l9-5 9 5v13"/><path d="M9 21v-6h6v6"/></svg><span>客户详情</span></div>
+          <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg><span>客户公海</span></div>
+        </div>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-title"><span>招投标</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </div>
+        <div class="nav-items">
+          <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg><span>招标公告</span></div>
+          <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4"/><path d="M17 4h3v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V4h3"/><path d="M7 4h10v4a5 5 0 0 1-10 0z"/></svg><span>中标查询</span></div>
+          <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>商机推荐</span></div>
+        </div>
+      </div>
+      <div class="nav-group collapsed">
+        <div class="nav-group-title"><span>任务与报表</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </div>
+        <div class="nav-items">
+          <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>任务列表</span></div>
+          <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg><span>业绩报表</span></div>
+        </div>
+      </div>
+      <div class="nav-group collapsed">
+        <div class="nav-group-title"><span>设置</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </div>
+        <div class="nav-items">
+          <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4.2a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11a2 2 0 1 1 0 4Z"/></svg><span>系统设置</span></div>
+        </div>
+      </div>
+    </nav>
+    <div class="nav-foot">
+      <button class="nav-toggle" type="button" id="navToggle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
+        <span>收起导航</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ================= 主区 ================= -->
+  <div class="main">
+
+    <!-- ---- 顶栏 ---- -->
+    <header class="topbar">
+      <div class="crumbs">
+        <a href="#">客户库</a><span class="sep">/</span>
+        <a href="#">客户列表</a><span class="sep">/</span>
+        <span class="cur">客户详情</span>
+      </div>
+      <div class="gsearch">
+        <svg class="gs-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+        <input type="text" id="topSearch" placeholder="搜索客户 / 手机号 / 企业名称">
+        <kbd>Ctrl K</kbd>
+      </div>
+      <div class="top-util">
+        <button class="icon-btn" type="button" title="消息通知"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="dot"></span></button>
+        <button class="icon-btn" type="button" title="待办任务"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M9 15l2 2 4-4"/></svg></button>
+        <button class="icon-btn" type="button" title="帮助中心"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.4v.3"/><path d="M12 17h.01"/></svg></button>
+        <button class="top-user" type="button">
+          <span class="ava">罗</span>
+          <span style="text-align:left;line-height:1.2"><span class="nm" style="display:block">罗屿</span><span class="dp">杭州一组 · 销售</span></span>
+        </button>
+      </div>
+    </header>
+
+    <div class="page">
+
+      <!-- ---- 锚点导航（替代页签：点击滚动，不切换） ---- -->
+      <nav class="anchor-nav" id="anchorNav">
+        <a href="#sec-ov" class="active">结论速览</a>
+        <a href="#sec-basic">客户信息</a>
+        <a href="#sec-follow">跟进与动态 <span class="an-c" id="anFollow">3</span></a>
+        <a href="#sec-bid">招投标业务 <span class="an-c">12</span></a>
+        <a href="#sec-ct">账户与联系人 <span class="an-c">15</span></a>
+        <a href="#sec-ord">订单与权益 <span class="an-c">10</span></a>
+        <a href="#sec-profile">公司档案</a>
+        <span class="an-go" id="anTop" title="回到顶部">↑ 全部展开</span>
+      </nav>
+
+      <!-- ---- 客户头 ---- -->
+      <section class="hero">
+        <div class="hero-logo">大土</div>
+        <div class="hero-main">
+          <div class="hero-title-row">
+            <span class="hero-title">大土豆有限责任公司</span>
+            <span class="grade-badge" title="客户意向等级：S 级（极高意向）">S<i>级</i></span>
+            <span class="score-chip" title="客户评分 92/100（优质程度）：登录活跃 23 · 信息完善 18 · 搜索订阅 14 · 监控申请 15 · 查看导出 13 · 付费贡献 9">客户评分 <b>92</b><em>/100</em></span>
+            <span class="alert-dot" title="客户投诉 1 条待处理：11-09 反馈企情数据延迟，承诺 11-16 前回复"><span class="p"></span>投诉 1</span>
+          </div>
+          <div class="hero-meta">
+            <span class="mi">客户ID <b class="mono">C20240118-0037</b></span>
+            <span class="sep"></span>
+            <span class="mi">所属销售 <b>罗屿（杭州一组）</b></span>
+            <span class="sep"></span>
+            <span class="mi">账户 <b>13 个</b>（付费 3 · 免费 10）</span>
+            <span class="sep"></span>
+            <span class="mi">累计实收 <b class="num">¥38,600.00</b></span>
+            <span class="sep"></span>
+            <span class="mi">最近活跃 <b class="num">2026-11-13 08:41</b></span>
+          </div>
+        </div>
+        <div class="hero-acts">
+          <button class="btn btn-primary" type="button" data-act="新增跟进记录">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+            新增跟进记录
+          </button>
+          <button class="btn" type="button" data-act="记录通话">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"/></svg>
+            记录通话
+          </button>
+          <button class="btn" type="button" id="btnMoreOps">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>
+            更多操作
+          </button>
+        </div>
+      </section>
+
+      <!-- ---- 顶部高亮结论条（画像 / 需求 / 风险） ---- -->
+      <div class="callout" style="margin-top:14px">
+        <div class="co-line">
+          <span class="co-k">画像</span>
+          <span class="co-v">【负责人】董事长本人在用，关注<b>本省</b>、<b>政府</b>、<b>10 万左右</b>的单子；年度框架客户，线上付费习惯成熟</span>
+          <span class="co-act" data-act="查看完整画像">完整画像 ›</span>
+        </div>
+        <div class="co-line">
+          <span class="co-k">需求</span>
+          <span class="co-v">关注<b>直接对接</b>、<b>唯一推荐</b>、<b>业主委托</b>项目；年内需锁定框架续签并谈席位扩容</span>
+          <span class="co-act" data-act="查看需求明细">需求明细 ›</span>
+        </div>
+        <div class="co-line risk">
+          <span class="co-k">风险</span>
+          <span class="co-v">陈涛 <b>11-30 到期</b>（12 天内必须触达）；投诉 1 条待回复；6 个免费账户尚未转化</span>
+          <span class="co-act" data-act="处理风险项">去处理 ›</span>
+        </div>
+      </div>
+
+      <!-- ---- KPI 一行 ---- -->
+      <div class="kpi-strip">
+        <div class="kpi">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 15 9l7 .6-5.3 4.6 1.6 6.8L12 17.4 5.7 21l1.6-6.8L2 9.6 9 9z"/></svg></div>
+          <div class="body">
+            <div class="k">客户评分 · 优质程度</div>
+            <div class="v">92<em>/100</em></div>
+            <div class="sub">≥85 分判定为优质客户</div>
+          </div>
+        </div>
+        <div class="kpi">
+          <div class="ico ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></svg></div>
+          <div class="body">
+            <div class="k">近 30 天活跃账户</div>
+            <div class="v">6<em>/13</em></div>
+            <div class="sub">活跃率 46.2% · 其余 7 个待唤醒</div>
+          </div>
+        </div>
+        <div class="kpi">
+          <div class="ico warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg></div>
+          <div class="body">
+            <div class="k">待跟进</div>
+            <div class="v">3<em>项</em></div>
+            <div class="sub">最近一项 今天 18:00 前</div>
+          </div>
+        </div>
+        <div class="kpi">
+          <div class="ico danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/><path d="M12 13v3M12 18h.01"/></svg></div>
+          <div class="body">
+            <div class="k">临期 / 风险</div>
+            <div class="v">2<em>个</em></div>
+            <div class="sub">陈涛 11-30 到期 · 投诉 1 条</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 区块 1 · 结论速览 ================= -->
+      <section class="section" id="sec-ov">
+        <div class="sec-head">
+          <span class="sec-no">1</span>
+          <span class="sec-t">结论速览</span>
+          <span class="sec-s">一眼看完：评分 / 待办 / 风险 / 最近跟进</span>
+          <span class="sec-line"></span>
+          <span class="sec-r"><span class="count-note">数据更新于 2026-11-13 09:12</span></span>
+        </div>
+
+        <div class="ov-grid">
+          <!-- 评分构成 -->
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">客户评分构成</span>
+              <span class="card-sub">优质程度 · 92/100</span>
+              <span class="right"><span class="tag tag-success">优质客户</span></span>
+            </div>
+            <div class="card-body">
+              <div class="health">
+                <div class="health-score">
+                  <div class="n">92<em> /100</em></div>
+                  <div class="t"><span class="grade-badge">S<i>级</i></span></div>
+                </div>
+                <div class="health-dims">
+                  <div class="dim"><span class="dn">登录活跃度</span><span class="bar"><i class="ok" style="width:92%"></i></span><span class="ds"><b>23</b>/25</span></div>
+                  <div class="dim"><span class="dn">信息完善程度</span><span class="bar"><i class="ok" style="width:90%"></i></span><span class="ds"><b>18</b>/20</span></div>
+                  <div class="dim"><span class="dn">搜索与订阅</span><span class="bar"><i style="width:93%"></i></span><span class="ds"><b>14</b>/15</span></div>
+                  <div class="dim"><span class="dn">企业监控与申请</span><span class="bar"><i class="ok" style="width:100%"></i></span><span class="ds"><b>15</b>/15</span></div>
+                  <div class="dim"><span class="dn">信息查看与导出</span><span class="bar"><i style="width:87%"></i></span><span class="ds"><b>13</b>/15</span></div>
+                  <div class="dim"><span class="dn">付费贡献</span><span class="bar"><i class="warn" style="width:90%"></i></span><span class="ds"><b>9</b>/10</span></div>
+                </div>
+              </div>
+              <div class="health-foot">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--ink-4)"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
+                「信息查看与导出」为付费专属，免费账户不计分
+                <span style="margin-left:auto;color:var(--brand);font-size:12.5px;font-weight:600;cursor:pointer" data-act="查看评分口径">查看口径 ›</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 今日待办 -->
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">跟进待办</span>
+              <span class="tag tag-warn">3 项</span>
+              <span class="right"><span class="act" data-act="新建待办">+ 新建</span></span>
+            </div>
+            <div class="card-body" style="padding-top:6px;padding-bottom:8px">
+              <div class="todo" id="todoList">
+                <label class="todo-item" data-id="t1">
+                  <input type="checkbox">
+                  <span class="tx">
+                    <span class="tt">回访陈涛（标准会员 11-30 到期）</span>
+                    <span class="tm"><span class="due urgent">今天 18:00 前</span><span>· 电话</span></span>
+                  </span>
+                </label>
+                <label class="todo-item" data-id="t2">
+                  <input type="checkbox">
+                  <span class="tx">
+                    <span class="tt">整理 6 个免费账户的转化方案</span>
+                    <span class="tm"><span class="due soon">11-14</span><span>· 内部</span></span>
+                  </span>
+                </label>
+                <label class="todo-item" data-id="t3">
+                  <input type="checkbox">
+                  <span class="tx">
+                    <span class="tt">提交框架合同 HT2026-0092 续签</span>
+                    <span class="tm"><span class="due">11-15</span><span>· 合同</span></span>
+                  </span>
+                </label>
+                <label class="todo-item done" data-id="t0">
+                  <input type="checkbox" checked>
+                  <span class="tx">
+                    <span class="tt">发送扩容报价单给林国栋</span>
+                    <span class="tm"><span class="due">已完成 11-11</span><span>· 微信</span></span>
+                  </span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- 风险与机会 -->
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">风险与机会</span>
+              <span class="card-sub">按优先级排序</span>
+              <span class="right"><span class="act" data-act="查看全部风险机会">全部 ›</span></span>
+            </div>
+            <div class="card-body">
+              <div class="rr">
+                <div class="rr-item risk">
+                  <span class="rb"></span>
+                  <span style="min-width:0;flex:1">
+                    <span class="rt">陈涛 11-30 到期，12 天内必须触达</span>
+                    <span class="rd">近 30 天导出 9 份、已触达上限，续费意愿强；升级高级会员差价需同步</span>
+                  </span>
+                  <span class="rl"><button class="btn btn-xs btn-danger" type="button" data-act="发起续费触达">去触达</button></span>
+                </div>
+                <div class="rr-item">
+                  <span class="rb"></span>
+                  <span style="min-width:0;flex:1">
+                    <span class="rt">框架合同年内续签，可捆绑席位扩容</span>
+                    <span class="rd">HT2026-0087 执行中（已回款 ¥30,000 / 待回款 ¥6,000），林国栋已同意年内续签</span>
+                  </span>
+                  <span class="rl"><button class="btn btn-xs" type="button" data-act="查看合同">看合同</button></span>
+                </div>
+                <div class="rr-item chance">
+                  <span class="rb"></span>
+                  <span style="min-width:0;flex:1">
+                    <span class="rt">6 个免费账户可复制 sunqiang_app 转化路径</span>
+                    <span class="rd">移动端高级路径转化成功率最高；公众号绑定率仅 38.5%，提升续费触达</span>
+                  </span>
+                  <span class="rl"><button class="btn btn-xs" type="button" data-act="查看转化方案">看方案</button></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 最近跟进 -->
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">最近跟进</span>
+              <span class="card-sub">近 30 天 6 条</span>
+              <span class="right"><span class="act" data-goto="sec-follow">查看全部 ›</span></span>
+            </div>
+            <div class="card-body" style="padding-top:8px;padding-bottom:8px">
+              <div class="ev-list">
+                <div class="ev">
+                  <span class="et">11-12</span>
+                  <span class="eb">
+                    <span class="eh"><span class="ew">王海 · 上门</span><span class="tag tag-brand">新线索</span></span>
+                    <span class="es">展会现场交流，对招投标信息与企情分析有需求；尚未注册平台，留资待引导。</span>
+                    <span class="en">下一步：11-20 前完成注册引导</span>
+                  </span>
+                </div>
+                <div class="ev">
+                  <span class="et">11-11</span>
+                  <span class="eb">
+                    <span class="eh"><span class="ew">王燕 · 微信</span></span>
+                    <span class="es">反馈标书检索结果偏多，希望增加按采购单位过滤；已记录为产品需求。</span>
+                    <span class="en">下一步：11-18 前给出需求评估</span>
+                  </span>
+                </div>
+                <div class="ev">
+                  <span class="et">11-09</span>
+                  <span class="eb">
+                    <span class="eh"><span class="ew">陈涛 · APP</span><span class="tag tag-warn">高频使用</span></span>
+                    <span class="es">连续 3 天高频检索并导出标讯，已触达导出上限。</span>
+                    <span class="en">下一步：11-25 前完成续费触达</span>
+                  </span>
+                </div>
+                <div class="ev">
+                  <span class="et">11-05</span>
+                  <span class="eb">
+                    <span class="eh"><span class="ew">林国栋 · 电话 12 分钟</span><span class="tag">决策人</span></span>
+                    <span class="es">沟通年度框架续签，确认年内续签并扩容至 15 个席位。</span>
+                    <span class="en">下一步：11-20 前发送扩容报价单</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 区块 2 · 客户信息 ================= -->
+      <section class="section" id="sec-basic">
+        <div class="sec-head">
+          <span class="sec-no">2</span>
+          <span class="sec-t">客户信息</span>
+          <span class="sec-s">工商档案 · 获客来源 · 状态</span>
+          <span class="sec-line"></span>
+          <span class="sec-r">
+            <button class="btn btn-sm" type="button" data-act="编辑客户信息">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              编辑
+            </button>
+            <button class="btn btn-sm" type="button" data-act="验重">验重</button>
+            <button class="btn btn-sm" type="button" data-act="关联企业">关联企业</button>
+          </span>
+        </div>
+
+        <div class="cols c21">
+          <div class="card">
+            <div class="sub-h">工商信息 <span class="s">来自企业信用信息公示系统 · 11-01 更新</span>
+              <span class="r"><span style="color:var(--brand);font-size:12.5px;cursor:pointer" data-act="下载企业报告">企业报告下载 ›</span></span>
+            </div>
+            <div class="kv-rows">
+              <div class="kv-r">
+                <span class="kv-i"><span class="k">公司名称</span><span class="v strong">大土豆有限责任公司<button class="cpy" title="复制" data-copy="大土豆有限责任公司"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><span class="lnk" data-act="搜索公司">百度</span></span></span>
+                <span class="kv-i"><span class="k">客户类型</span><span class="v">企业客户 · 年度框架</span></span>
+                <span class="kv-i"><span class="k">客户状态</span><span class="v ok">合作中</span></span>
+              </div>
+              <div class="kv-r">
+                <span class="kv-i"><span class="k">法定代表人</span><span class="v">林国栋</span></span>
+                <span class="kv-i"><span class="k">注册资本</span><span class="v num">5,000 万元</span></span>
+                <span class="kv-i"><span class="k">成立日期</span><span class="v num">2016-04-18</span></span>
+              </div>
+              <div class="kv-r">
+                <span class="kv-i"><span class="k">所属行业</span><span class="v">建筑工程 · 市政公用</span></span>
+                <span class="kv-i"><span class="k">企业规模</span><span class="v">500-999 人</span></span>
+                <span class="kv-i"><span class="k">纳税等级</span><span class="v">A 级</span></span>
+              </div>
+              <div class="kv-r">
+                <span class="kv-i"><span class="k">注册地址</span><span class="v">浙江省杭州市拱墅区祥园路 88 号智慧信息产业园 3 幢 5 层</span></span>
+              </div>
+              <div class="kv-r">
+                <span class="kv-i"><span class="k">官网</span><span class="v"><span class="lnk" data-act="打开官网">www.datudou.cn</span></span></span>
+                <span class="kv-i"><span class="k">开票抬头</span><span class="v">大土豆有限责任公司<button class="cpy" title="复制" data-copy="大土豆有限责任公司"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></span></span>
+                <span class="kv-i"><span class="k">信用代码</span><span class="v num">91330100MA2XXXXX7B</span></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="sub-h">获客与状态 <span class="s">线索侧字段</span></div>
+            <div class="kv-rows">
+              <div class="kv-r two">
+                <span class="kv-i"><span class="k">渠道来源</span><span class="v">M站-小程序（2026 中标通知）</span></span>
+                <span class="kv-i"><span class="k">投放关键词</span><span class="v">市政中标 · 爬架租赁</span></span>
+              </div>
+              <div class="kv-r two">
+                <span class="kv-i"><span class="k">注册时间</span><span class="v num">2024-01-18 10:24</span></span>
+                <span class="kv-i"><span class="k">注册地区</span><span class="v">浙江省-杭州市</span></span>
+              </div>
+              <div class="kv-r two">
+                <span class="kv-i"><span class="k">锁定时间</span><span class="v num">2026-09-02 11:16</span></span>
+                <span class="kv-i"><span class="k">所在池</span><span class="v">已锁定 · 我的客户</span></span>
+              </div>
+              <div class="kv-r two">
+                <span class="kv-i"><span class="k">最后有效跟进</span><span class="v num strong">2026-11-12 17:01</span></span>
+                <span class="kv-i"><span class="k">释放次数</span><span class="v num warn">9 次</span></span>
+              </div>
+              <div class="kv-r two">
+                <span class="kv-i"><span class="k">有效过手次数</span><span class="v num">1 次</span></span>
+                <span class="kv-i"><span class="k">监控客户</span><span class="v ok">已开启</span></span>
+              </div>
+              <div class="kv-r two">
+                <span class="kv-i"><span class="k">关注公众号</span><span class="v ok">已关注 <span class="lnk" data-act="推送订阅消息">推送订阅消息</span></span></span>
+                <span class="kv-i"><span class="k">短信推送</span><span class="v">近 30 天 2 条 <span class="lnk" data-act="查看短信记录">查看</span></span></span>
+              </div>
+              <div class="kv-r two">
+                <span class="kv-i"><span class="k">同公司名账号</span><span class="v danger">2 个（公海请锁定）</span></span>
+                <span class="kv-i"><span class="k">会员等级</span><span class="v strong">付费企业 · VIP 主账号</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+            <!-- ================= 区块 3 · 跟进与动态 ================= -->
+      <section class="section" id="sec-follow">
+        <div class="sec-head">
+          <span class="sec-no">3</span>
+          <span class="sec-t">跟进与动态</span>
+          <span class="sec-s">系统动态 + 人工跟进合并时间线</span>
+          <span class="sec-line"></span>
+          <span class="sec-r">
+            <button class="btn btn-sm" type="button" data-act="记录通话">记录通话</button>
+            <button class="btn btn-sm btn-primary" type="button" data-act="新增跟进记录">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+              新增跟进记录
+            </button>
+          </span>
+        </div>
+
+        <div class="cols c21">
+          <!-- 合并时间线 -->
+          <div class="card">
+            <div class="fd-filter">
+              <div class="chips" id="feedFilter">
+                <button class="chip active" data-f="all">全部 <span class="c">8</span></button>
+                <button class="chip" data-f="follow">人工跟进 <span class="c">4</span></button>
+                <button class="chip" data-f="sys">系统行为 <span class="c">3</span></button>
+                <button class="chip" data-f="order">交易 <span class="c">1</span></button>
+              </div>
+              <span style="flex:1"></span>
+              <span class="count-note" id="feedCount">共 8 条</span>
+            </div>
+            <div class="feed" id="feedList">
+              <div class="feed-item" data-t="follow">
+                <span class="feed-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg></span>
+                <span class="feed-b">
+                  <span class="feed-h"><span class="feed-t">王海 · 上门拜访 20 分钟</span><span class="tag tag-brand">新线索</span><span class="feed-time">2026-11-12 16:40</span></span>
+                  <span class="feed-d">展会现场交流，对招投标信息与企情分析有需求；尚未使用平台，留资待注册。承诺提供本省近 30 天市政中标样本。</span>
+                  <span class="feed-m"><span>负责人：罗屿</span><span>·</span><span>下一步：11-20 前完成注册引导</span></span>
+                </span>
+              </div>
+              <div class="feed-item" data-t="sys">
+                <span class="feed-ico ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></span>
+                <span class="feed-b">
+                  <span class="feed-h"><span class="feed-t">小程序生成企业监控报告</span><span class="feed-time">2026-11-11 19:22</span></span>
+                  <span class="feed-d">wangyan_bd 生成《市政公用 · 山东省企业监控周报》，消耗 60 积分。</span>
+                </span>
+              </div>
+              <div class="feed-item" data-t="follow">
+                <span class="feed-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg></span>
+                <span class="feed-b">
+                  <span class="feed-h"><span class="feed-t">王燕 · 微信沟通 6 分钟</span><span class="tag tag-warn">需求</span><span class="feed-time">2026-11-11 10:15</span></span>
+                  <span class="feed-d">反馈标书检索结果偏多，希望增加按采购单位过滤；已记录为产品需求。</span>
+                  <span class="feed-m"><span>下一步：11-18 前给出需求评估</span></span>
+                </span>
+              </div>
+              <div class="feed-item" data-t="order">
+                <span class="feed-ico warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></span>
+                <span class="feed-b">
+                  <span class="feed-h"><span class="feed-t">在线开通 VIP 年卡 ¥3,980</span><span class="tag tag-success">已支付</span><span class="feed-time">2026-11-08 10:12</span></span>
+                  <span class="feed-d">订单 DD202611080012 · 15650132296 · 微信支付 · 业绩归属 罗屿（一组）。</span>
+                </span>
+              </div>
+              <div class="feed-item" data-t="follow">
+                <span class="feed-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"/></svg></span>
+                <span class="feed-b">
+                  <span class="feed-h"><span class="feed-t">林国栋 · 电话 12 分钟</span><span class="tag">决策人</span><span class="feed-time">2026-11-05 16:30</span></span>
+                  <span class="feed-d">沟通年度框架续签，确认年内续签并扩容至 15 个席位；要求提供集团多主体管理方案。</span>
+                  <span class="feed-m"><span>下一步：11-20 前发送扩容报价单</span></span>
+                </span>
+              </div>
+              <div class="feed-item" data-t="sys">
+                <span class="feed-ico mute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg></span>
+                <span class="feed-b">
+                  <span class="feed-h"><span class="feed-t">主账号登录 APP 并导出标讯详情</span><span class="feed-time">2026-11-12 08:41</span></span>
+                  <span class="feed-d">15650132296 · 导出 1 份标讯详情，消耗 20 积分。</span>
+                </span>
+              </div>
+              <div class="feed-item" data-t="sys">
+                <span class="feed-ico mute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span>
+                <span class="feed-b">
+                  <span class="feed-h"><span class="feed-t">投诉工单 CMP202611090021 待回复</span><span class="tag tag-danger">待处理</span><span class="feed-time">2026-11-09 09:26</span></span>
+                  <span class="feed-d">李芳反馈企情数据延迟，承诺 11-16 前回复处理方案。</span>
+                </span>
+              </div>
+              <div class="feed-item" data-t="follow">
+                <span class="feed-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg></span>
+                <span class="feed-b">
+                  <span class="feed-h"><span class="feed-t">线上月度例会 · 王燕组织</span><span class="feed-time">2026-10-28 14:00</span></span>
+                  <span class="feed-d">讲解新增订阅规则与关键词组合技巧，参会 6 人。</span>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右：待办 + 回访日程 -->
+          <div class="stack">
+            <div class="card">
+              <div class="card-head">
+                <span class="card-title">跟进待办</span>
+                <span class="tag tag-warn">3 项</span>
+                <span class="right"><span class="act" data-act="新建待办">+ 新建</span></span>
+              </div>
+              <div class="card-body" style="padding-top:6px;padding-bottom:8px">
+                <div class="todo">
+                  <label class="todo-item">
+                    <input type="checkbox">
+                    <span class="tx"><span class="tt">回访陈涛（标准会员 11-30 到期）</span>
+                    <span class="tm"><span class="due urgent">今天 18:00 前</span><span>· 电话</span></span></span>
+                  </label>
+                  <label class="todo-item">
+                    <input type="checkbox">
+                    <span class="tx"><span class="tt">整理 6 个免费账户的转化方案</span>
+                    <span class="tm"><span class="due soon">11-14</span><span>· 内部</span></span></span>
+                  </label>
+                  <label class="todo-item">
+                    <input type="checkbox">
+                    <span class="tx"><span class="tt">提交框架合同 HT2026-0092 续签</span>
+                    <span class="tm"><span class="due">11-15</span><span>· 合同</span></span></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <span class="card-title">回访日程</span>
+                <span class="card-sub">S 级 · 8 个工作日</span>
+                <span class="right"><span class="act" data-act="查看完整日程">完整 ›</span></span>
+              </div>
+              <div class="card-body">
+                <div class="sched">
+                  <div class="sched-row today">
+                    <span class="dt">11-13 今天</span>
+                    <span class="dn">陈涛 · 续费回访 <span class="badge-day">今天</span></span>
+                    <span class="dc">2</span>
+                  </div>
+                  <div class="sched-row">
+                    <span class="dt">11-14 周五</span>
+                    <span class="dn">免费账户转化方案</span>
+                    <span class="dc">1</span>
+                  </div>
+                  <div class="sched-row weekend">
+                    <span class="dt">11-15 周六</span>
+                    <span class="dn">休息日</span>
+                    <span class="dc">0</span>
+                  </div>
+                  <div class="sched-row">
+                    <span class="dt">11-16 周日</span>
+                    <span class="dn">投诉工单回复截止</span>
+                    <span class="dc">1</span>
+                  </div>
+                  <div class="sched-row">
+                    <span class="dt">11-17 周一</span>
+                    <span class="dn">王燕需求评估</span>
+                    <span class="dc">2</span>
+                  </div>
+                </div>
+                <div class="mini-note" style="margin-top:11px">等级回访规则：S 级每 2 个工作日一回访，共 8 个工作日</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 区块 4 · 招投标业务 ================= -->
+      <section class="section" id="sec-bid">
+        <div class="sec-head">
+          <span class="sec-no">4</span>
+          <span class="sec-t">招投标业务</span>
+          <span class="sec-s">中标记录 · 在跟商机 · 标书服务</span>
+          <span class="sec-line"></span>
+          <span class="sec-r">
+            <button class="btn btn-sm" type="button" data-act="客户中标记录">全部中标记录</button>
+            <button class="btn btn-sm" type="button" data-act="新增商机">+ 新增商机</button>
+          </span>
+        </div>
+
+        <div class="bid-strip">
+          <div class="bid-kpi">
+            <div class="k"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--brand)"><path d="M8 21h8M12 17v4"/><path d="M17 4h3v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V4h3"/><path d="M7 4h10v4a5 5 0 0 1-10 0z"/></svg>累计中标</div>
+            <div class="v">12<em>次</em></div>
+            <div class="s">近 12 个月 · 涉及 9 家招标单位</div>
+          </div>
+          <div class="bid-kpi">
+            <div class="k">中标率</div>
+            <div class="v">46.2<em>%</em></div>
+            <div class="s">投标 26 次 · 中标 12 次</div>
+          </div>
+          <div class="bid-kpi">
+            <div class="k">中标总金额</div>
+            <div class="v">¥3,860<em>万</em></div>
+            <div class="s">单笔最大 ¥680 万（爬架工程）</div>
+          </div>
+          <div class="bid-kpi">
+            <div class="k">在跟商机</div>
+            <div class="v">5<em>个</em></div>
+            <div class="s">预计金额 ¥1,240 万 · 2 个本周截止</div>
+          </div>
+        </div>
+
+        <div class="cols c21" style="margin-top:16px">
+          <!-- 中标记录 -->
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">中标记录</span>
+              <span class="card-sub">近 12 个月 12 条</span>
+              <span class="right"><button class="btn btn-xs" type="button" data-act="导出中标记录">导出</button></span>
+            </div>
+            <div class="tbl-wrap">
+              <table class="tbl tbl-lg" id="tblWin">
+                <thead>
+                  <tr>
+                    <th>项目名称</th>
+                    <th>招标单位</th>
+                    <th class="right">中标金额</th>
+                    <th>中标日期</th>
+                    <th>来源</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="strong">范庵屯棚户区改造项目全附着式升降脚手架租赁</td>
+                    <td>中铁十七局集团建筑工程有限公司</td>
+                    <td class="right num strong">¥680 万</td>
+                    <td class="num">2026-10-28</td>
+                    <td><span class="tag tag-info">爬架租赁</span></td>
+                  </tr>
+                  <tr>
+                    <td class="strong">2026-2027 年济南分所属区域爬架工程中标候选人</td>
+                    <td>中铁建工集团有限公司</td>
+                    <td class="right num strong">¥520 万</td>
+                    <td class="num">2026-09-15</td>
+                    <td><span class="tag tag-info">爬架工程</span></td>
+                  </tr>
+                  <tr>
+                    <td class="strong">城建蓝郡爬架专业分包</td>
+                    <td>济南城建集团有限公司</td>
+                    <td class="right num strong">¥360 万</td>
+                    <td class="num">2026-08-22</td>
+                    <td><span class="tag tag-info">专业分包</span></td>
+                  </tr>
+                  <tr>
+                    <td class="strong">颍洪滩爬架询价租赁</td>
+                    <td>中铁十四局集团有限公司</td>
+                    <td class="right num strong">¥145 万</td>
+                    <td class="num">2026-07-09</td>
+                    <td><span class="tag tag-info">爬架租赁</span></td>
+                  </tr>
+                  <tr>
+                    <td class="strong">智慧产业园 3 号楼幕墙工程</td>
+                    <td>浙江大土豆建设有限公司</td>
+                    <td class="right num strong">¥98 万</td>
+                    <td class="num">2026-06-18</td>
+                    <td><span class="tag tag-info">幕墙工程</span></td>
+                  </tr>
+                  <tr class="row-hidden">
+                    <td class="strong">高新区市政道路提升改造材料采购</td>
+                    <td>杭州市市政设施管理中心</td>
+                    <td class="right num strong">¥76 万</td>
+                    <td class="num">2026-05-27</td>
+                    <td><span class="tag tag-info">材料采购</span></td>
+                  </tr>
+                  <tr class="row-hidden">
+                    <td class="strong">第二污水处理厂爬架租赁</td>
+                    <td>济南水务集团有限公司</td>
+                    <td class="right num strong">¥54 万</td>
+                    <td class="num">2026-04-11</td>
+                    <td><span class="tag tag-info">爬架租赁</span></td>
+                  </tr>
+                  <tr class="row-hidden">
+                    <td class="strong">安置房二期外墙脚手架分包</td>
+                    <td>中建八局第二建设有限公司</td>
+                    <td class="right num strong">¥43 万</td>
+                    <td class="num">2026-03-06</td>
+                    <td><span class="tag tag-info">专业分包</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="tbl-foot">
+              <button class="tbl-more" type="button" data-table="tblWin" data-total="12">
+                展开全部 12 条 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- 在跟商机 + 标书服务 -->
+          <div class="stack">
+            <div class="card">
+              <div class="card-head">
+                <span class="card-title">在跟商机</span>
+                <span class="tag tag-brand">5 个</span>
+                <span class="right"><span class="act" data-act="查看全部商机">全部 ›</span></span>
+              </div>
+              <div class="card-body" style="padding-top:8px">
+                <div class="ev-list">
+                  <div class="ev">
+                    <span class="et">11-16</span>
+                    <span class="eb">
+                      <span class="eh"><span class="ew">高铁新城地下管廊爬架租赁</span><span class="tag tag-warn">本周截止</span></span>
+                      <span class="es">济南轨道交通集团 · 预计 ¥320 万 · 投标中</span>
+                      <span class="en">负责人：陈涛（标书已编制 80%）</span>
+                    </span>
+                  </div>
+                  <div class="ev">
+                    <span class="et">11-19</span>
+                    <span class="eb">
+                      <span class="eh"><span class="ew">某县医院新院区脚手架工程</span><span class="tag tag-warn">本周截止</span></span>
+                      <span class="es">县卫生健康局 · 预计 ¥180 万 · 资格预审</span>
+                      <span class="en">负责人：王燕</span>
+                    </span>
+                  </div>
+                  <div class="ev">
+                    <span class="et">12-03</span>
+                    <span class="eb">
+                      <span class="eh"><span class="ew">城投大厦改造爬架分包</span></span>
+                      <span class="es">济南城投集团 · 预计 ¥460 万 · 商务洽谈</span>
+                      <span class="en">负责人：林国栋对接</span>
+                    </span>
+                  </div>
+                  <div class="ev">
+                    <span class="et">12-11</span>
+                    <span class="eb">
+                      <span class="eh"><span class="ew">市政管网改造材料框架采购</span></span>
+                      <span class="es">市住建局 · 预计 ¥155 万 · 立项阶段</span>
+                      <span class="en">负责人：于晨</span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><span class="card-title">标书服务记录</span><span class="card-sub">我方提供的服务</span></div>
+              <div class="tbl-wrap">
+                <table class="tbl">
+                  <thead><tr><th>服务时间</th><th>服务内容</th><th class="right">金额</th></tr></thead>
+                  <tbody>
+                    <tr><td class="num">2026-09-10</td><td>标书制作 · 技术标 1 份</td><td class="right num strong">¥1,500</td></tr>
+                    <tr><td class="num">2026-06-24</td><td>标书代写 · 商务标 2 份</td><td class="right num strong">¥2,400</td></tr>
+                    <tr><td class="num">2026-03-18</td><td>投标文件排版 + 资格审查</td><td class="right num strong">¥800</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+            <!-- ================= 区块 5 · 账户与联系人 ================= -->
+      <section class="section" id="sec-ct">
+        <div class="sec-head">
+          <span class="sec-no">5</span>
+          <span class="sec-t">账户与联系人</span>
+          <span class="sec-s">15 条 · 账户 13 / 联系人 2</span>
+          <span class="sec-line"></span>
+          <span class="sec-r">
+            <div class="subtabs" id="ctSubTabs">
+              <button class="subtab active" data-sub="list">联系人视图</button>
+              <button class="subtab" data-sub="perm">账户权限表</button>
+            </div>
+            <button class="btn btn-sm" type="button" data-act="补加联系人">+ 添加联系人</button>
+          </span>
+        </div>
+
+        <!-- 子视图 A：联系人左右联动 -->
+        <div class="sub-pane active" id="sub-list">
+          <div class="ct-split">
+            <!-- 左：列表 -->
+            <div class="card ct-left">
+              <div class="ct-head">
+                <span class="t">全部联系人</span>
+                <span class="cnt hot" id="ctTotal">15</span>
+                <span style="flex:1"></span>
+                <select class="sel" id="ctSort" style="height:30px;font-size:12.5px">
+                  <option value="recent">最近沟通</option>
+                  <option value="name">按姓名</option>
+                  <option value="pin">置顶优先</option>
+                </select>
+              </div>
+              <div class="ct-tools">
+                <div class="field">
+                  <svg class="f-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+                  <input type="text" id="ctSearch" placeholder="搜索姓名 / 电话 / 账号 / 职位">
+                </div>
+                <div class="row">
+                  <div class="chips" id="ctFilter">
+                    <button class="chip active" data-f="all">全部 <span class="c">15</span></button>
+                    <button class="chip" data-f="acct">账户 <span class="c">13</span></button>
+                    <button class="chip" data-f="contact">联系人 <span class="c">2</span></button>
+                  </div>
+                </div>
+              </div>
+              <div class="ct-list" id="ctList"></div>
+            </div>
+
+            <!-- 右：详情 -->
+            <div class="card ct-detail" id="ctDetail"></div>
+          </div>
+
+          <!-- 下方：账户权限表（同一区块内平铺，不跳页） -->
+          <div class="card" style="margin-top:16px">
+            <div class="card-head">
+              <span class="card-title">账户权限表</span>
+              <span class="card-sub">13 个账户 · 会员与服务状态</span>
+              <span class="right">
+                <span class="count-note" id="memCount">共 13 个账户</span>
+              </span>
+            </div>
+            <div class="tbl-wrap">
+              <table class="tbl tbl-lg" id="tblPerm">
+                <thead>
+                  <tr>
+                    <th>账户</th>
+                    <th>会员类型</th>
+                    <th>生效时间</th>
+                    <th>到期时间</th>
+                    <th>状态</th>
+                    <th class="right">剩余天数</th>
+                    <th>最近登录</th>
+                  </tr>
+                </thead>
+                <tbody id="permTbody"></tbody>
+              </table>
+            </div>
+            <div class="tbl-foot">
+              <button class="tbl-more" type="button" data-table="tblPerm" data-total="13">
+                展开全部 13 个 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 子视图 B：账户权限表（大表模式） -->
+        <div class="sub-pane" id="sub-perm">
+          <div class="card">
+            <div class="toolbar">
+              <div class="field">
+                <svg class="f-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+                <input type="text" id="permSearch" placeholder="搜索账号 / 姓名 / 会员类型">
+              </div>
+              <select class="sel" id="permLevel">
+                <option value="">全部会员类型</option>
+                <option value="vip">VIP会员</option>
+                <option value="plus">Plus会员</option>
+                <option value="standard">标准会员</option>
+                <option value="free">免费会员</option>
+              </select>
+              <select class="sel" id="permStatus">
+                <option value="">全部状态</option>
+                <option value="生效中">生效中</option>
+                <option value="即将到期">即将到期</option>
+                <option value="未开通">未开通</option>
+              </select>
+              <span style="flex:1"></span>
+              <span class="count-note" id="permCount2">共 13 个账户</span>
+              <button class="btn btn-sm" type="button" data-act="导出账户权限">导出</button>
+            </div>
+            <div class="tbl-wrap">
+              <table class="tbl tbl-lg">
+                <thead>
+                  <tr>
+                    <th>账户</th>
+                    <th>会员类型</th>
+                    <th>生效时间</th>
+                    <th>到期时间</th>
+                    <th>状态</th>
+                    <th class="right">剩余天数</th>
+                    <th>累计消费</th>
+                    <th>最近登录</th>
+                    <th>服务绑定</th>
+                  </tr>
+                </thead>
+                <tbody id="permTbody2"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+            <!-- ================= 区块 6 · 订单与权益 ================= -->
+      <section class="section" id="sec-ord">
+        <div class="sec-head">
+          <span class="sec-no">6</span>
+          <span class="sec-t">订单与权益</span>
+          <span class="sec-s">订单 10 · 会员权益 · 积分 · 功能使用</span>
+          <span class="sec-line"></span>
+          <span class="sec-r">
+            <button class="btn btn-sm" type="button" data-act="在线开通会员">在线开通会员</button>
+            <button class="btn btn-sm" type="button" data-act="生成合同">生成合同</button>
+          </span>
+        </div>
+
+        <!-- KPI 一行 -->
+        <div class="bid-strip">
+          <div class="bid-kpi">
+            <div class="k">累计实收</div>
+            <div class="v">¥38,600</div>
+            <div class="s">含线下补款 ¥18,000</div>
+          </div>
+          <div class="bid-kpi">
+            <div class="k">合同执行</div>
+            <div class="v">¥36,000</div>
+            <div class="s">已回款 ¥30,000 · 待回款 ¥6,000</div>
+          </div>
+          <div class="bid-kpi">
+            <div class="k">付费账户</div>
+            <div class="v">3<em>/13</em></div>
+            <div class="s">VIP 1 · Plus 1 · 标准 1</div>
+          </div>
+          <div class="bid-kpi">
+            <div class="k">积分余额</div>
+            <div class="v">8,420</div>
+            <div class="s">近 30 天消耗 180 · 发放 800</div>
+          </div>
+        </div>
+
+        <!-- 订单表 -->
+        <div class="card" style="margin-top:16px">
+          <div class="card-head">
+            <span class="card-title">订单记录</span>
+            <span class="card-sub">近 6 个月 10 笔</span>
+            <span class="right">
+              <select class="sel" id="ordPay" style="height:30px;font-size:12.5px">
+                <option value="">全部支付状态</option>
+                <option value="待支付">待支付</option>
+                <option value="已完成">已完成</option>
+                <option value="已生效">已生效</option>
+              </select>
+              <span class="count-note" id="ordCount">共 10 笔</span>
+            </span>
+          </div>
+          <div class="tbl-wrap">
+            <table class="tbl tbl-lg" id="tblOrd">
+              <thead>
+                <tr>
+                  <th>订单类型</th>
+                  <th>会员账号</th>
+                  <th>订单编号</th>
+                  <th>规格</th>
+                  <th>支付状态</th>
+                  <th class="right">开通金额</th>
+                  <th>下单时间</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="ordTbody"></tbody>
+            </table>
+          </div>
+          <div class="tbl-foot">
+            <button class="tbl-more" type="button" data-table="tblOrd" data-total="10">
+              展开全部 10 笔 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- 积分 + 功能使用（两列平铺） -->
+        <div class="cols c2" style="margin-top:16px">
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">积分流水</span>
+              <span class="card-sub">企业共享积分池</span>
+              <span class="right"><span class="count-note">余额 8,420</span></span>
+            </div>
+            <div class="tbl-wrap">
+              <table class="tbl" id="tblPts">
+                <thead>
+                  <tr><th>时间</th><th>账户</th><th>类型</th><th class="right">积分变化</th><th class="right">余额</th></tr>
+                </thead>
+                <tbody id="ptsTbody"></tbody>
+              </table>
+            </div>
+            <div class="tbl-foot">
+              <button class="tbl-more" type="button" data-table="tblPts" data-total="18">
+                展开全部 18 条 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">功能使用记录</span>
+              <span class="card-sub">近 30 天 · 6 个账户</span>
+              <span class="right"><span class="count-note">查看 4,562 条 · 导出 9 份</span></span>
+            </div>
+            <div class="tbl-wrap">
+              <table class="tbl" id="tblUse">
+                <thead>
+                  <tr><th>账户</th><th class="right">信息查看</th><th class="right">企业监控</th><th class="right">报告导出</th><th class="right">标讯下载</th><th>终端</th></tr>
+                </thead>
+                <tbody id="useTbody"></tbody>
+              </table>
+            </div>
+            <div class="tbl-foot">
+              <button class="tbl-more" type="button" data-table="tblUse" data-total="6">
+                展开全部 6 个 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 区块 7 · 公司档案 ================= -->
+      <section class="section" id="sec-profile">
+        <div class="sec-head">
+          <span class="sec-no">7</span>
+          <span class="sec-t">公司档案</span>
+          <span class="sec-s">资质证书 · 关联企业 · 服务开通</span>
+          <span class="sec-line"></span>
+          <span class="sec-r">
+            <button class="btn btn-sm" type="button" data-act="上传资质">+ 上传资质</button>
+            <button class="btn btn-sm" type="button" data-act="会员服务资料">会员服务资料</button>
+          </span>
+        </div>
+
+        <div class="cols c12">
+          <!-- 左：资质 + 关联企业 -->
+          <div class="stack">
+            <div class="card">
+              <div class="card-head">
+                <span class="card-title">资质证书</span>
+                <span class="card-sub">4 项 · 1 项 90 天内到期</span>
+                <span class="right"><span class="act" data-act="查看全部资质">全部 ›</span></span>
+              </div>
+              <div class="card-body">
+                <div class="qual">
+                  <div class="qual-card lvl-a">
+                    <div class="qn">市政公用工程施工总承包</div>
+                    <div class="qm"><span class="tag tag-success">一级</span><span class="tag">有效期至 2027-06-30</span></div>
+                    <div class="qf"><span>发证机关</span><b>浙江省住建厅</b></div>
+                  </div>
+                  <div class="qual-card lvl-b">
+                    <div class="qn">建筑工程施工总承包</div>
+                    <div class="qm"><span class="tag tag-info">二级</span><span class="tag">有效期至 2028-03-15</span></div>
+                    <div class="qf"><span>发证机关</span><b>浙江省住建厅</b></div>
+                  </div>
+                  <div class="qual-card lvl-c">
+                    <div class="qn">模板脚手架专业承包</div>
+                    <div class="qm"><span class="tag tag-warn">不等级</span><span class="tag tag-warn">2026-12-10 到期</span></div>
+                    <div class="qf"><span>发证机关</span><b>杭州市建委</b></div>
+                  </div>
+                  <div class="qual-card lvl-a">
+                    <div class="qn">安全生产许可证</div>
+                    <div class="qm"><span class="tag tag-success">有效</span><span class="tag">有效期至 2027-01-20</span></div>
+                    <div class="qf"><span>发证机关</span><b>浙江省应急厅</b></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <span class="card-title">关联企业</span>
+                <span class="card-sub">同一集团 / 同法人 3 家</span>
+                <span class="right"><span class="act" data-act="关联企业">+ 关联</span></span>
+              </div>
+              <div class="tbl-wrap">
+                <table class="tbl">
+                  <thead><tr><th>企业名称</th><th>关系</th><th>信用代码</th><th>状态</th></tr></thead>
+                  <tbody>
+                    <tr>
+                      <td class="strong">山东大土豆科技有限公司</td>
+                      <td><span class="tag">全资子公司</span></td>
+                      <td class="mono">91370100MA3XXXXX2K</td>
+                      <td><span class="tag tag-success">合作中</span></td>
+                    </tr>
+                    <tr>
+                      <td class="strong">杭州大土豆贸易有限公司</td>
+                      <td><span class="tag">同法人</span></td>
+                      <td class="mono">91330100MA28XXXXX9</td>
+                      <td><span class="tag tag-mute">未接触</span></td>
+                    </tr>
+                    <tr>
+                      <td class="strong">大土豆供应链管理（济南）有限公司</td>
+                      <td><span class="tag">参股</span></td>
+                      <td class="mono">91370100MA3DXXXXX4</td>
+                      <td><span class="tag tag-warn">线索公海</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右：服务开通总览 + 评分口径 -->
+          <div class="stack">
+            <div class="card">
+              <div class="card-head">
+                <span class="card-title">服务开通总览</span>
+                <span class="card-sub">按账户统计</span>
+              </div>
+              <div class="card-body">
+                <div class="kv-grid two" style="gap:14px 24px">
+                  <div class="kv"><div class="k">标讯助手公众号</div><div class="v">11 / 13 已绑定 <span class="tag tag-success" style="margin-left:6px">84.6%</span></div></div>
+                  <div class="kv"><div class="k">会员服务公众号</div><div class="v">5 / 13 已绑定 <span class="tag tag-warn" style="margin-left:6px">38.5%</span></div></div>
+                  <div class="kv"><div class="k">APP</div><div class="v">7 / 13 已安装</div></div>
+                  <div class="kv"><div class="k">小程序</div><div class="v">8 / 13 已使用</div></div>
+                  <div class="kv"><div class="k">企业监控</div><div class="v">监控 18 家 · 近 30 天申请 6 次</div></div>
+                  <div class="kv"><div class="k">订阅关键词</div><div class="v">12 组 · 推送开启 10 账户</div></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <span class="card-title">销售画像</span>
+                <span class="card-sub">结论为主 · 按电销优先级</span>
+              </div>
+              <div class="card-body">
+                <div class="rr">
+                  <div class="rr-item risk">
+                    <span class="rb"></span>
+                    <span style="min-width:0;flex:1">
+                      <span class="rt">首要 · 锁陈涛续费，再谈李芳升档</span>
+                      <span class="rd">11-30 到期是唯一硬风险，18 天内必须触达</span>
+                    </span>
+                  </div>
+                  <div class="rr-item">
+                    <span class="rb"></span>
+                    <span style="min-width:0;flex:1">
+                      <span class="rt">重点 · 决策人即主账号本人，可直接对谈</span>
+                      <span class="rd">林国栋董事长本人在用，续签与扩容由其拍板</span>
+                    </span>
+                  </div>
+                  <div class="rr-item chance">
+                    <span class="rb"></span>
+                    <span style="min-width:0;flex:1">
+                      <span class="rt">背景 · 框架续签可捆绑账户扩容</span>
+                      <span class="rd">同城可实地拜访，加购切使用最深的人</span>
+                    </span>
+                  </div>
+                </div>
+                <div class="chips" style="margin-top:13px">
+                  <span class="tag">年度框架客户</span>
+                  <span class="tag">多账户统一开票</span>
+                  <span class="tag">建筑工程 · 市政公用</span>
+                  <span class="tag tag-warn">续费临期 18 天</span>
+                  <span class="tag">APP 深度用户</span>
+                  <span class="tag">企业监控重度</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><span class="card-title">合同与回款</span><span class="right"><span class="act" data-act="查看全部合同">全部 ›</span></span></div>
+              <div class="card-body">
+                <div class="kv-grid two" style="gap:12px 24px">
+                  <div class="kv"><div class="k">合同编号</div><div class="v mono">HT2026-0087</div></div>
+                  <div class="kv"><div class="k">合同金额</div><div class="v num"><strong>¥36,000.00</strong></div></div>
+                  <div class="kv"><div class="k">已回款</div><div class="v num" style="color:var(--ok)">¥30,000.00</div></div>
+                  <div class="kv"><div class="k">待回款</div><div class="v num" style="color:var(--warn)">¥6,000.00</div></div>
+                  <div class="kv"><div class="k">合同期</div><div class="v num">2026-01-01 ~ 2026-12-31</div></div>
+                  <div class="kv"><div class="k">状态</div><div class="v">执行中</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /.page -->
+  </div><!-- /.main -->
+</div><!-- /.app -->
+
+<!-- ================= 更多操作（收纳 12 项，避免按钮排满） ================= -->
+<div class="mask" id="moMask"></div>
+<aside class="drawer" id="moDrawer" aria-hidden="true">
+  <div class="drawer-head">
+    更多操作 <span class="tag tag-brand" id="moCount">12 项</span>
+    <button class="x" type="button" data-close="mo" aria-label="关闭">×</button>
+  </div>
+  <div class="drawer-sub">大土豆有限责任公司 · 客户ID <b class="mono">C20240118-0037</b></div>
+  <div class="drawer-body" id="moBody"></div>
+</aside>
+
+<!-- ================= 联系人抽屉（新增 / 编辑 / 写小计共用） ================= -->
+<div class="mask" id="ctMask"></div>
+<aside class="drawer" id="ctDrawer" aria-hidden="true">
+  <div class="drawer-head">
+    <span id="ctDrawerTitle">新增联系人</span>
+    <button class="x" type="button" data-close="ct" aria-label="关闭">×</button>
+  </div>
+  <div class="drawer-body" id="ctFormWrap"></div>
+  <div class="drawer-foot">
+    <button class="btn" type="button" data-close="ct">取消</button>
+    <button class="btn btn-primary" type="button" id="ctSave">保存</button>
+  </div>
+</aside>
+
+<!-- ================= 订单详情抽屉 ================= -->
+<div class="mask" id="ordMask"></div>
+<aside class="drawer" id="ordDrawer" aria-hidden="true">
+  <div class="drawer-head">
+    <span>订单详情</span>
+    <button class="x" type="button" data-close="ord" aria-label="关闭">×</button>
+  </div>
+  <div class="drawer-sub" id="ordDrawerNo"></div>
+  <div class="drawer-body" id="ordDrawerBody"></div>
+</aside>
+
+<!-- ================= 拨号浮层 ================= -->
+<div class="pop" id="dialPop"></div>
+
+<div class="nav-toast" id="navToast"></div>
+
+<button class="fab" type="button" id="fabNote" title="写联系小计">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+  写小计
+</button>
+
+<script>
+/* =========================================================
+   数据层：沿用 v2 真实感样例（大土豆有限责任公司）
+   ========================================================= */
+var ACCTS = [
+  { id:'15650132296', aid:'3802101', name:'林国栋', dept:'董事长办公室 / 董事长', level:'vip', levelText:'VIP会员', main:true,
+    act:'查看信息', actAt:'2026-11-12', reg:'2024-01-18 10:24', last:'2026-11-12 08:41', terminal:'APP', spend:'¥12,800.00', expire:'2027-03-15', status:'生效中', days:117, phone:'13800008801',
+    svc:{ assist:'2024-01-18', member:'2024-06-02', app:'2026-11-12', mini:'2026-11-02' } },
+  { id:'wangyan_bd', aid:'3802108', name:'王燕', dept:'招投标部 / 部门经理', level:'plus', levelText:'Plus会员',
+    act:'搜索', actAt:'2026-11-13', reg:'2024-03-06 14:02', last:'2026-11-11 19:22', terminal:'小程序', spend:'¥9,800.00', expire:'2026-12-31', status:'生效中', days:43, phone:'13800006612',
+    svc:{ assist:'2024-03-06', member:'2024-08-15', app:'', mini:'2026-11-11' } },
+  { id:'lifang_fin', aid:'3802115', name:'李芳', dept:'财务部 / 财务主管', level:'free', levelText:'免费会员',
+    act:'查看信息', actAt:'2026-11-10', reg:'2024-05-21 09:13', last:'2026-11-10 17:05', terminal:'APP', spend:'¥6,600.00', expire:'', status:'未开通', days:0, phone:'13700009902',
+    svc:{ assist:'2024-05-21', member:'', app:'2026-11-10', mini:'2026-10-19' } },
+  { id:'chent_zb', aid:'3802123', name:'陈涛', dept:'招投标部 / 标书专员', level:'standard', levelText:'标准会员',
+    act:'下载标讯', actAt:'2026-11-11', reg:'2024-07-09 16:38', last:'2026-11-09 17:20', terminal:'APP', spend:'¥3,200.00', expire:'2026-11-30', status:'即将到期', days:12, phone:'13900003308',
+    svc:{ assist:'2024-07-09', member:'2024-09-28', app:'2026-11-09', mini:'' } },
+  { id:'zhaolei88', aid:'3802130', name:'赵磊', dept:'市场部 / 市场专员', level:'free', levelText:'免费会员',
+    act:'搜索', actAt:'2026-11-06', reg:'2025-02-14 11:47', last:'2026-11-06 15:31', terminal:'公众号', spend:'¥1,200.00', expire:'', status:'未开通', days:0, phone:'13718342066',
+    svc:{ assist:'2025-02-14', member:'', app:'', mini:'2026-10-30' } },
+  { id:'liuyang1990', aid:'3802142', name:'刘洋', dept:'项目部 / 项目助理', level:'free', levelText:'免费会员',
+    act:'查看信息', actAt:'2026-10-29', reg:'2025-04-02 20:16', last:'2026-10-29 09:07', terminal:'小程序', spend:'¥1,000.00', expire:'', status:'未开通', days:0, phone:'15011076238',
+    svc:{ assist:'2025-04-02', member:'', app:'', mini:'2026-10-29' } },
+  { id:'sunqiang_app', aid:'3802157', name:'孙强', dept:'信息部 / IT 负责人', level:'free', levelText:'免费会员',
+    act:'查看企业监控', actAt:'2026-11-12', reg:'2025-06-30 10:55', last:'2026-11-12 07:58', terminal:'APP', spend:'¥2,000.00', expire:'', status:'未开通', days:0, phone:'13500004417',
+    svc:{ assist:'2025-06-30', member:'', app:'2026-11-12', mini:'2026-11-01' } },
+  { id:'zhoumin_guest', aid:'3802164', name:'周敏', dept:'行政部 / 前台', level:'free', levelText:'免费会员',
+    act:'搜索', actAt:'2026-09-02', reg:'2026-03-11 15:20', last:'2026-09-02 15:11', terminal:'公众号', spend:'¥0.00', expire:'', status:'未开通', days:0, phone:'13521963380',
+    svc:{ assist:'2026-03-11', member:'', app:'', mini:'' } },
+  { id:'hujie2020', aid:'3802171', name:'胡杰', dept:'工程部 / 施工员', level:'free', levelText:'免费会员',
+    reg:'2025-11-04 09:32', last:'从未登录', terminal:'—', spend:'¥0.00', expire:'', status:'未开通', days:0, phone:'',
+    svc:{ assist:'2025-11-04', member:'', app:'', mini:'' } },
+  { id:'tanwei888', aid:'3802189', name:'谭薇', dept:'合同部 / 合同管理员', level:'free', levelText:'免费会员',
+    act:'查看信息', actAt:'2026-10-21', reg:'2026-05-19 13:08', last:'2026-10-21 10:03', terminal:'小程序', spend:'¥0.00', expire:'', status:'未开通', days:0, phone:'13691327405',
+    svc:{ assist:'2026-05-19', member:'', app:'', mini:'2026-10-21' } },
+  { id:'xiaoyu_hr', aid:'3802196', name:'余小雨', dept:'人力部 / 招聘专员', level:'free', levelText:'免费会员',
+    act:'注册', actAt:'2026-08-27', reg:'2026-08-27 18:44', last:'2026-08-27 18:44', terminal:'公众号', spend:'¥0.00', expire:'', status:'未开通', days:0, phone:'15501263784',
+    svc:{ assist:'', member:'2026-08-27', app:'', mini:'' } },
+  { id:'gongpan_bd', aid:'3802203', name:'龚攀', dept:'采购部 / 采购员', level:'free', levelText:'免费会员',
+    reg:'2026-09-15 11:26', last:'从未登录', terminal:'—', spend:'¥0.00', expire:'', status:'未开通', days:0, phone:'',
+    svc:{ assist:'', member:'', app:'', mini:'' } },
+  { id:'yuchen02', aid:'3802217', name:'于晨', dept:'投标部 / 资料员', level:'free', levelText:'免费会员',
+    act:'搜索', actAt:'2026-11-01', reg:'2026-10-08 20:37', last:'2026-11-01 14:19', terminal:'APP', spend:'¥0.00', expire:'', status:'未开通', days:0, phone:'13167420853',
+    svc:{ assist:'2026-10-08', member:'', app:'2026-11-01', mini:'' } }
+];
+
+/* 联系人（7 条，其中 2 条未注册平台；与账户重合者归账户） */
+var CONTACTS = [
+  { id:'c1', name:'林国栋', phone:'13800008801', dept:'董事长办公室', title:'董事长', tags:['决策人','已开通APP'], acct:'15650132296',
+    wechat:'linguodong_bd', email:'lingd@datudou.cn', lastAt:'2026-11-05', lastWay:'电话 12 分钟',
+    note:'年度框架签约人，关注集团多子公司统一管理；续签决策由其拍板。',
+    logs:[
+      { date:'2026-11-05', way:'电话', text:'沟通年度框架续签，确认年内续签并扩容至 15 个席位；要求提供集团多主体管理方案。', next:'下一步：11-20 前发送扩容报价单' },
+      { date:'2026-10-22', way:'上门', text:'到访交流招标数据在集团层面的应用，对企情分析模块兴趣较高。' },
+      { date:'2026-09-18', way:'微信', text:'询问子账号权限与数据导出限制，已同步产品说明文档。' }
+    ] },
+  { id:'c2', name:'王燕', phone:'13800006612', dept:'招投标部', title:'部门经理', tags:['主联系人'], acct:'wangyan_bd',
+    wechat:'wangyan_bd', email:'wangyan@datudou.cn', lastAt:'2026-11-11', lastWay:'微信 6 分钟',
+    note:'日常对接人，负责账号使用与培训；每月例会由其组织，关注标书检索效率。',
+    logs:[
+      { date:'2026-11-11', way:'微信', text:'反馈标书检索结果偏多，希望增加按采购单位过滤；已记录为需求。', next:'下一步：11-18 前给出需求评估' },
+      { date:'2026-10-28', way:'会议', text:'线上月度例会，讲解新增订阅规则与关键词组合技巧。' },
+      { date:'2026-10-09', way:'电话', text:'咨询 3 个子账号到期时间与续费方式。' }
+    ] },
+  { id:'c3', name:'陈涛', phone:'13900003308', dept:'招投标部', title:'标书专员', tags:['高频使用'], acct:'chent_zb',
+    wechat:'chentao_zb', email:'chentao@datudou.cn', lastAt:'2026-11-09', lastWay:'APP 登录',
+    note:'标准会员 11-30 到期，使用强度高（近 30 天导出 9 份），最优先续费转化对象。',
+    logs:[
+      { date:'2026-11-09', way:'APP', text:'连续 3 天高频检索并导出标书，已触达导出上限。', next:'下一步：11-25 前完成续费触达' },
+      { date:'2026-10-30', way:'电话', text:'询问导出次数上限与升级高级会员的差价。' }
+    ] },
+  { id:'c4', name:'李芳', phone:'13700009902', dept:'财务部', title:'财务主管', tags:['付款方'], acct:'lifang_fin',
+    wechat:'lifang_fin', email:'lifang@datudou.cn', lastAt:'2026-10-30', lastWay:'电话 4 分钟',
+    note:'负责开票与对账，发票抬头固定；每年 12 月集中采购，需提前 2 周对账。',
+    logs:[
+      { date:'2026-10-30', way:'电话', text:'确认 11 月发票开具与账户到期对账流程。' },
+      { date:'2026-09-26', way:'邮件', text:'发送年度服务清单与结算明细，已回签确认。' }
+    ] },
+  { id:'c5', name:'孙强', phone:'13500004417', dept:'信息部', title:'IT 负责人', tags:['技术对接'], acct:'sunqiang_app',
+    wechat:'sunqiang_app', email:'sunqiang@datudou.cn', lastAt:'2026-10-16', lastWay:'微信 9 分钟',
+    note:'技术与数据对接窗口，关注 API 接口稳定性；集团系统集成由其评估。',
+    logs:[
+      { date:'2026-10-16', way:'微信', text:'沟通 API 调用频次限制，反馈希望提供批量查询接口。' },
+      { date:'2026-09-08', way:'会议', text:'技术评审会，确认数据字段口径与接口鉴权方式。' }
+    ] },
+  { id:'c6', name:'王海', phone:'13900005527', dept:'采购部', title:'采购经理', tags:['决策人','新线索'], acct:'',
+    wechat:'', email:'wanghai@datudou.cn', lastAt:'2026-11-12', lastWay:'上门 20 分钟',
+    note:'展会现场拜访获取，负责集团采购寻源；尚未注册平台账号，已同意接收注册邀请。',
+    logs:[ { date:'2026-11-12', way:'上门', text:'展会现场交流，对招投标信息与企情分析有需求；尚未使用平台，留资待注册。', next:'下一步：11-20 前完成注册引导' } ] },
+  { id:'c7', name:'郑晓', phone:'13700006618', dept:'行政部', title:'行政专员', tags:['待激活'], acct:'',
+    wechat:'', email:'zhengxiao@datudou.cn', lastAt:'', lastWay:'',
+    note:'官网咨询表单留资，仅确认办公用品采购，暂无标讯类需求，待二次触达。',
+    logs:[] }
+];
+
+var ORDERS = [
+  { no:'DD202611120035', time:'2026/11/12 09:05', acct:'15650132296', type:'Plus会员', spec:'12个月*全国', amt:'¥2,580.00', pay:'待支付', way:'支付宝', owner:'罗屿（一组）', ops:['收款','订单详情'] },
+  { no:'DD202611080012', time:'2026/11/08 10:12', acct:'15650132296', type:'VIP会员', spec:'12个月*全国', amt:'¥3,980.00', pay:'已完成', way:'微信支付', owner:'罗屿（一组）', ops:['退款','上传合同','生成合同','订单详情'] },
+  { no:'DD202611030007', time:'2026/11/03 15:47', acct:'wangyan_bd', type:'Plus会员', spec:'12个月*全国', amt:'¥2,580.00', pay:'已完成', way:'支付宝', owner:'罗屿（一组）', ops:['退款','上传合同','生成合同','订单详情'] },
+  { no:'DD202610260031', time:'2026/10/26 09:31', acct:'15650132296', type:'增值服务', spec:'企业监控加购', amt:'¥600.00', pay:'已完成', way:'微信支付', owner:'罗屿（一组）', ops:['退款','订单详情'] },
+  { no:'DD202610190018', time:'2026/10/19 20:05', acct:'lifang_fin', type:'高级会员', spec:'3个月*全国', amt:'¥1,280.00', pay:'已完成', way:'微信支付', owner:'罗屿（一组）', ops:['退款','上传合同','生成合同','订单详情'] },
+  { no:'DD202610120009', time:'2026/10/12 11:22', acct:'chent_zb', type:'积分包', spec:'5000积分', amt:'¥99.00', pay:'已完成', way:'小程序支付', owner:'系统（未知部门）', ops:['退款','订单详情'] },
+  { no:'DD202609280044', time:'2026/09/28 08:59', acct:'chent_zb', type:'标准会员', spec:'12个月*全国', amt:'¥1,280.00', pay:'已完成', way:'微信支付', owner:'罗屿（一组）', ops:['退款','上传合同','生成合同','订单详情'] },
+  { no:'DD202609150023', time:'2026/09/15 16:40', acct:'zhaolei88', type:'服务延期', spec:'到期顺延 30 天', amt:'¥0.00', pay:'已生效', way:'人工', owner:'系统（未知部门）', ops:['订单详情'] },
+  { no:'DD202609100012', time:'2026/09/10 14:26', acct:'lifang_fin', type:'标书制作', spec:'技术标 1 份', amt:'¥1,500.00', pay:'已完成', way:'微信支付', owner:'罗屿（一组）', ops:['退款','上传文件','生成合同','订单详情'] },
+  { no:'DD202608300006', time:'2026/08/30 13:18', acct:'15650132296', type:'线下合同补款', spec:'框架合同 HT2026-0087 补款', amt:'¥18,000.00', pay:'已完成', way:'对公转账', owner:'罗屿（一组）', ops:['上传合同','生成合同','订单详情'] }
+];
+
+var POINTS = [
+  { time:'2026-11-12 08:41', acct:'15650132296', type:'消耗', delta:-20, bal:'8,420', desc:'标讯详情导出' },
+  { time:'2026-11-11 19:22', acct:'wangyan_bd', type:'消耗', delta:-60, bal:'8,440', desc:'企业监控报告生成' },
+  { time:'2026-11-08 10:12', acct:'15650132296', type:'充值', delta:5000, bal:'8,500', desc:'在线开通会员赠送' },
+  { time:'2026-11-05 14:06', acct:'chent_zb', type:'消耗', delta:-120, bal:'3,500', desc:'批量标讯下载（40 条）' },
+  { time:'2026-11-01 00:00', acct:'15650132296', type:'发放', delta:800, bal:'3,620', desc:'VIP 月度积分发放' },
+  { time:'2026-10-26 09:31', acct:'15650132296', type:'消耗', delta:-40, bal:'2,820', desc:'企业报告下载' },
+  { time:'2026-10-21 10:03', acct:'tanwei888', type:'消耗', delta:-10, bal:'2,860', desc:'联系方式解锁' },
+  { time:'2026-10-19 20:05', acct:'lifang_fin', type:'充值', delta:2000, bal:'2,870', desc:'高级会员赠送' }
+];
+
+var USAGE = [
+  { acct:'15650132296', s1:42, s2:18, s3:9, s4:6, term:'APP', last:'2026-11-12 08:41' },
+  { acct:'chent_zb', s1:286, s2:4, s3:12, s4:3, term:'APP', last:'2026-11-09 17:20' },
+  { acct:'wangyan_bd', s1:97, s2:26, s3:5, s4:11, term:'小程序', last:'2026-11-11 19:22' },
+  { acct:'sunqiang_app', s1:31, s2:3, s3:0, s4:2, term:'APP', last:'2026-11-12 07:58' },
+  { acct:'tanwei888', s1:6, s2:0, s3:0, s4:0, term:'小程序', last:'2026-10-21 10:03' },
+  { acct:'zhoumin_guest', s1:2, s2:0, s3:0, s4:0, term:'公众号', last:'2026-09-02 15:11' }
+];
+
+var ACCT_MAP = {};
+ACCTS.forEach(function (a) { ACCT_MAP[a.id] = a; });
+/* =========================================================
+   交互层
+   ========================================================= */
+var $ = function (s, r) { return (r || document).querySelector(s); };
+var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+function maskPhone(p) { p = String(p || ''); return p.length >= 11 ? p.slice(0, 3) + '****' + p.slice(7) : (p || '—'); }
+
+/* ---------- toast ---------- */
+var toastTimer = null;
+function toast(msg) {
+  var t = $('#navToast'); if (!t) return;
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2200);
+}
+
+/* ---------- 侧栏 ---------- */
+(function () {
+  var app = $('#appShell'), btn = $('#navToggle');
+  var KEY = 'crm-v3-nav';
+  if (localStorage.getItem(KEY) === '1') app.classList.add('nav-collapsed');
+  btn.addEventListener('click', function () {
+    app.classList.toggle('nav-collapsed');
+    var c = app.classList.contains('nav-collapsed');
+    btn.querySelector('span').textContent = c ? '展开导航' : '收起导航';
+    localStorage.setItem(KEY, c ? '1' : '0');
+  });
+  if (app.classList.contains('nav-collapsed')) btn.querySelector('span').textContent = '展开导航';
+
+  $$('.nav-group-title').forEach(function (t) {
+    t.addEventListener('click', function () { t.parentNode.classList.toggle('collapsed'); });
+  });
+
+  $('#navSearch').addEventListener('input', function () {
+    var q = this.value.trim().toLowerCase();
+    $$('.nav-item').forEach(function (it) {
+      var hit = !q || it.textContent.toLowerCase().indexOf(q) > -1;
+      it.style.display = hit ? '' : 'none';
+      if (hit && q) it.closest('.nav-group').classList.remove('collapsed');
+    });
+  });
+})();
+
+/* ---------- 锚点导航：平滑滚动 + 滚动高亮 ---------- */
+(function () {
+  var nav = $('#anchorNav'), links = $$('#anchorNav a');
+  var secs = links.map(function (a) { return $(a.getAttribute('href')); }).filter(Boolean);
+
+  links.forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      var el = $(a.getAttribute('href')); if (!el) return;
+      var top = el.getBoundingClientRect().top + window.pageYOffset - 120;
+      window.scrollTo({ top: top, behavior: 'smooth' });
+      history.replaceState(null, '', a.getAttribute('href'));
+    });
+  });
+
+  function sync() {
+    var y = window.pageYOffset + 160, cur = secs[0];
+    secs.forEach(function (s) { if (s.offsetTop <= y) cur = s; });
+    links.forEach(function (a) { a.classList.toggle('active', a === links[secs.indexOf(cur)]); });
+  }
+  var tick = false;
+  window.addEventListener('scroll', function () {
+    if (tick) return; tick = true;
+    requestAnimationFrame(function () { sync(); tick = false; });
+  });
+  sync();
+
+  $('#anTop').addEventListener('click', function () {
+    $$('.row-hidden').forEach(function (r) { r.classList.remove('row-hidden'); });
+    $$('.tbl-more').forEach(function (b) { setMore(b, true); });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    toast('已展开全部数据并回到顶部');
+  });
+})();
+
+/* ---------- 表格：默认 5 行 + 展开全部 ---------- */
+function setMore(btn, open) {
+  btn.classList.toggle('open', open);
+  var total = btn.getAttribute('data-total');
+  btn.innerHTML = (open ? '收起，只看最近 5 条 ' : '展开全部 ' + total + ' 条 ')
+    + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+}
+function applyLimit(id) {
+  var tbl = document.getElementById(id); if (!tbl) return;
+  var btn = $('.tbl-more[data-table="' + id + '"]');
+  if (!btn) return;
+  var open = btn.classList.contains('open');
+  var rows = $$('tbody tr', tbl);
+  rows.forEach(function (r, i) {
+    if (open) r.classList.remove('row-hidden');
+    else r.classList.toggle('row-hidden', i >= 5);
+  });
+  if (!open && rows.length <= 5 && btn) btn.style.display = 'none';
+  else if (btn) btn.style.display = '';
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest ? e.target.closest('.tbl-more') : null;
+  if (!b) return;
+  var open = !b.classList.contains('open');
+  setMore(b, open);
+  applyLimit(b.getAttribute('data-table'));
+  if (!open) {
+    var tbl = document.getElementById(b.getAttribute('data-table'));
+    if (tbl) window.scrollTo({ top: tbl.getBoundingClientRect().top + window.pageYOffset - 130, behavior: 'smooth' });
+  }
+});
+
+/* ---------- 通用动作：data-act / data-goto / data-copy ---------- */
+document.addEventListener('click', function (e) {
+  var el = e.target.closest ? e.target.closest('[data-act],[data-goto],[data-copy]') : null;
+  if (!el) return;
+
+  if (el.hasAttribute('data-copy')) {
+    var txt = el.getAttribute('data-copy');
+    if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(function () {});
+    toast('已复制：' + txt);
+    return;
+  }
+  if (el.hasAttribute('data-goto')) {
+    var t = $('#' + el.getAttribute('data-goto'));
+    if (t) window.scrollTo({ top: t.getBoundingClientRect().top + window.pageYOffset - 120, behavior: 'smooth' });
+    return;
+  }
+  var act = el.getAttribute('data-act');
+  if (act) toast('「' + act + '」（待接入）');
+});
+
+/* ---------- 待办勾选 ---------- */
+(function () {
+  var KEY = 'crm-v3-todo';
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { saved = {}; }
+  $$('.todo-item').forEach(function (it) {
+    var id = it.getAttribute('data-id') || it.textContent.slice(0, 12);
+    var cb = it.querySelector('input[type=checkbox]');
+    if (id in saved) { cb.checked = saved[id]; it.classList.toggle('done', saved[id]); }
+    cb.addEventListener('change', function () {
+      saved[id] = cb.checked;
+      it.classList.toggle('done', cb.checked);
+      localStorage.setItem(KEY, JSON.stringify(saved));
+      toast(cb.checked ? '已完成：' + it.querySelector('.tt').textContent : '已恢复：' + it.querySelector('.tt').textContent);
+    });
+  });
+})();
+
+/* ---------- 跟进动态筛选 ---------- */
+(function () {
+  var wrap = $('#feedFilter'); if (!wrap) return;
+  wrap.addEventListener('click', function (e) {
+    var c = e.target.closest('.chip'); if (!c) return;
+    $$('.chip', wrap).forEach(function (x) { x.classList.remove('active'); });
+    c.classList.add('active');
+    var f = c.getAttribute('data-f'), n = 0;
+    $$('#feedList .feed-item').forEach(function (it) {
+      var hit = f === 'all' || it.getAttribute('data-t') === f;
+      it.style.display = hit ? '' : 'none';
+      if (hit) n++;
+    });
+    $('#feedCount').textContent = '共 ' + n + ' 条';
+  });
+})();
+
+/* ---------- 账户与联系人 ---------- */
+var CT = {
+  filter: 'all', sort: 'recent', kw: '',
+  pinned: [], cur: 'a:15650132296'
+};
+try { CT.pinned = JSON.parse(localStorage.getItem('crm-v3-pin') || '[]') || []; } catch (e) { CT.pinned = []; }
+
+function ctUnits() {
+  var list = [];
+  ACCTS.forEach(function (a) {
+    var c = null;
+    for (var i = 0; i < CONTACTS.length; i++) if (CONTACTS[i].acct === a.id) { c = CONTACTS[i]; break; }
+    list.push({
+      key: 'a:' + a.id, kind: 'acct', name: a.name, phone: a.phone || '', dept: a.dept.split(' / ')[0],
+      title: a.dept.split(' / ')[1] || '', lvl: a.levelText, lvlV: a.level, acctId: a.id,
+      tags: c ? c.tags : [], lastAt: c ? c.lastAt : '', lastWay: c ? c.lastWay : '', note: c ? c.note : '',
+      logs: c ? c.logs : [], wechat: c ? c.wechat : '', email: c ? c.email : '', ref: a
+    });
+  });
+  CONTACTS.filter(function (c) { return !c.acct; }).forEach(function (c) {
+    list.push({
+      key: 'c:' + c.id, kind: 'contact', name: c.name, phone: c.phone, dept: c.dept,
+      title: c.title, lvl: '', lvlV: '', acctId: '', tags: c.tags, lastAt: c.lastAt,
+      lastWay: c.lastWay, note: c.note, logs: c.logs, wechat: c.wechat, email: c.email, ref: null
+    });
+  });
+  return list;
+}
+function ctVisible() {
+  var all = ctUnits();
+  var kw = CT.kw.toLowerCase();
+  var list = all.filter(function (u) {
+    if (CT.filter === 'acct' && u.kind !== 'acct') return false;
+    if (CT.filter === 'contact' && u.kind !== 'contact') return false;
+    if (!kw) return true;
+    var hay = (u.name + ' ' + u.phone + ' ' + u.dept + ' ' + u.title + ' ' + u.acctId + ' ' + u.tags.join(' ')).toLowerCase();
+    return hay.indexOf(kw) > -1;
+  });
+  list.sort(function (a, b) {
+    var pa = CT.pinned.indexOf(a.key) > -1, pb = CT.pinned.indexOf(b.key) > -1;
+    if (CT.sort === 'pin' || (pa !== pb)) return (pb ? 1 : 0) - (pa ? 1 : 0);
+    if (CT.sort === 'name') return a.name.localeCompare(b.name, 'zh-Hans-CN');
+    return String(b.lastAt || '').localeCompare(String(a.lastAt || ''));
+  });
+  return list;
+}
+function ctBadge(u) {
+  var kind = u.kind === 'acct'
+    ? '<span class="ct-badge">账户</span>'
+    : '<span class="ct-badge contact">联系人</span>';
+  var lvl = u.lvl ? '<span class="ct-lvl' + (u.lvlV === 'free' ? ' free' : '') + '">' + esc(u.lvl.replace('会员', '')) + '</span>' : '';
+  var pin = CT.pinned.indexOf(u.key) > -1 ? '<span class="ct-badge pin">置顶</span>' : '';
+  return kind + lvl + pin;
+}
+function ctRenderList() {
+  var list = ctVisible(), box = $('#ctList');
+  var total = ctUnits().length;
+  $('#ctTotal').textContent = total;
+  if (list.length && list.every(function (u) { return u.key !== CT.cur; })) CT.cur = list[0].key;
+  if (!list.length) {
+    box.innerHTML = '<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg><p>没有匹配的联系人</p></div>';
+    $('#ctDetail').innerHTML = '';
+    return;
+  }
+  var html = '';
+  var pinList = list.filter(function (u) { return CT.pinned.indexOf(u.key) > -1; });
+  var rest = list.filter(function (u) { return CT.pinned.indexOf(u.key) === -1; });
+  if (CT.sort === 'pin' && pinList.length) {
+    html += '<div class="ct-group">置顶</div>' + pinList.map(ctItem).join('');
+    html += '<div class="ct-group">全部</div>' + rest.map(ctItem).join('');
+  } else {
+    html = list.map(ctItem).join('');
+  }
+  box.innerHTML = html;
+  $('#ctDetail').innerHTML = ctDetailHtml(list.filter(function (u) { return u.key === CT.cur; })[0]);
+}
+function ctItem(u) {
+  var on = u.key === CT.cur ? ' on' : '';
+  var un = u.kind === 'contact' ? ' unreg' : '';
+  var pinOn = CT.pinned.indexOf(u.key) > -1 ? ' on' : '';
+  var ph = u.phone ? maskPhone(u.phone) : (u.acctId || '未留手机号');
+  var tags = u.tags.slice(0, 1).map(function (t) { return esc(t); }).join('');
+  return '<div class="ct-item' + on + un + '" data-key="' + u.key + '">'
+    + '<span class="ava">' + esc(u.name.slice(0, 1)) + '</span>'
+    + '<span class="b">'
+      + '<span class="ct-r1"><span class="ct-nm">' + esc(u.name) + '</span>' + ctBadge(u) + '</span>'
+      + '<span class="ct-r2"><span class="ph">' + esc(ph) + '</span>' + (tags ? '<span class="tag-mute">· ' + tags + '</span>' : '') + '</span>'
+      + '<span class="ct-r3">' + esc(u.dept + (u.title ? ' · ' + u.title : '')) + '</span>'
+    + '</span>'
+    + '<button class="ct-pin' + pinOn + '" type="button" data-pin="' + u.key + '" title="置顶">'
+      + '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.8V4h6v6.8l2 3.2H7z"/></svg>'
+    + '</button>'
+    + '</div>';
+}
+function ctDetailHtml(u) {
+  if (!u) return '';
+  var a = u.ref;
+  var kindTag = u.kind === 'acct' ? '<span class="ct-badge">账户</span>' : '<span class="ct-badge contact">联系人</span>';
+  var lvlTag = u.lvl ? '<span class="tag ' + (u.lvlV === 'free' ? 'tag-mute' : 'tag-success') + '">' + esc(u.lvl) + '</span>' : '';
+  var pinOn = CT.pinned.indexOf(u.key) > -1;
+
+  var fields = '<div class="kv-rows">'
+    + kvRow('手机号', u.phone ? maskPhone(u.phone) + ' <span class="lnk" data-dial="' + esc(u.phone) + '">' + '拨号</span>' : '未留手机号')
+    + kvRow('微信', u.wechat || '—') + kvRow('邮箱', u.email || '—')
+    + kvRow('部门 / 职位', u.dept + ' · ' + (u.title || '待补充'))
+    + kvRow('关联账户', a ? a.id + '（' + a.levelText + '）' : '未注册平台账号')
+    + kvRow('最近沟通', u.lastAt ? u.lastAt + ' · ' + u.lastWay : '—')
+    + kvRow('备注', u.note || '—')
+    + '</div>';
+
+  var acctBox = '';
+  if (a) {
+    var svc = [
+      ['标讯助手公众号', a.svc.assist], ['会员服务公众号', a.svc.member],
+      ['APP', a.svc.app], ['小程序', a.svc.mini]
+    ].map(function (s) {
+      return '<span class="svc' + (s[1] ? ' on' : '') + '"><span class="d"></span>' + s[0] + '</span>';
+    }).join('');
+    var stTag = a.status === '即将到期' ? 'tag-warn' : (a.status === '未开通' ? 'tag-mute' : 'tag-success');
+    acctBox = '<div class="ct-sec"><div class="ct-sec-h"><span class="t">平台账户信息</span><span class="s">' + esc(a.aid ? '账户ID ' + a.aid : '') + '</span></div>'
+      + '<div class="acct-box">'
+      + '<div class="acct-box-h"><span class="id mono">' + esc(a.id) + '</span>' + lvlTag
+      + '<span class="tag ' + stTag + '">' + esc(a.status) + '</span>'
+      + (a.days ? '<span class="tag tag-warn">' + a.days + ' 天后到期</span>' : '')
+      + '<span style="margin-left:auto"><span class="lnk" data-act="进入终端">进入终端 ›</span></span></div>'
+      + '<div class="acct-box-g">'
+      + cell('注册时间', a.reg) + cell('最近登录', a.last) + cell('常用终端', a.terminal) + cell('累计消费', a.spend)
+      + cell('会员到期', a.expire || '—') + cell('剩余天数', a.days ? a.days + ' 天' : '—')
+      + cell('最近动作', (a.act || '—') + (a.actAt ? ' · ' + a.actAt.slice(5) : '')) + cell('账户状态', a.status)
+      + '</div>'
+      + '<div class="svc-row">' + svc + '</div>'
+      + '</div></div>';
+  } else {
+    acctBox = '<div class="ct-sec"><div class="ct-sec-h"><span class="t">平台账户信息</span></div>'
+      + '<div class="mini-note">该联系人尚未注册平台账号 · <span class="lnk" style="color:var(--brand);font-weight:600;cursor:pointer" data-act="发送注册邀请">发送注册邀请</span></div></div>';
+  }
+
+  var logs = u.logs && u.logs.length
+    ? '<div class="ev-list">' + u.logs.map(function (l) {
+        return '<div class="ev"><span class="et">' + esc(l.date.slice(5)) + '</span><span class="eb">'
+          + '<span class="eh"><span class="ew">' + esc(l.way) + '</span></span>'
+          + '<span class="es">' + esc(l.text) + '</span>'
+          + (l.next ? '<span class="en">' + esc(l.next) + '</span>' : '')
+          + '</span></div>';
+      }).join('') + '</div>'
+    : '<div class="empty-state" style="padding:26px"><p>暂无联系记录，点击右下角「写小计」补一条</p></div>';
+
+  return '<div class="ct-d-head">'
+    + '<span class="ct-d-ava">' + esc(u.name.slice(0, 1)) + '</span>'
+    + '<span class="ct-d-main">'
+      + '<span class="ct-d-name"><span class="n">' + esc(u.name) + '</span>' + kindTag + lvlTag + '</span>'
+      + '<span class="ct-d-sub"><span>' + esc(u.dept + (u.title ? ' · ' + u.title : '')) + '</span>'
+      + '<span class="mono">' + (u.phone ? esc(maskPhone(u.phone)) : '未留手机号') + '</span>'
+      + (u.lastAt ? '<span>最近沟通 ' + esc(u.lastAt) + ' · ' + esc(u.lastWay) + '</span>' : '') + '</span>'
+    + '</span>'
+    + '<span class="ct-d-acts">'
+      + (u.phone ? '<button class="btn btn-sm" type="button" data-dial="' + esc(u.phone) + '"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"/></svg>拨号</button>' : '')
+      + '<button class="btn btn-sm' + (pinOn ? ' btn-soft' : '') + '" type="button" data-pin="' + u.key + '">' + (pinOn ? '已置顶' : '置顶') + '</button>'
+      + '<button class="btn btn-sm" type="button" data-edit="' + u.key + '">编辑</button>'
+    + '</span></div>'
+    + '<div class="ct-sec"><div class="ct-sec-h"><span class="t">基本信息</span></div>' + fields + '</div>'
+    + acctBox
+    + '<div class="ct-sec"><div class="ct-sec-h"><span class="t">联系记录</span><span class="s">' + (u.logs ? u.logs.length : 0) + ' 条</span>'
+    + '<span class="r"><button class="btn btn-xs" type="button" data-note="' + u.key + '">+ 写小计</button></span></div>' + logs + '</div>';
+}
+function kvRow(k, v) {
+  return '<div class="kv-r two"><span class="kv-i"><span class="k">' + esc(k) + '</span><span class="v">' + v + '</span></span></div>';
+}
+function cell(k, v) {
+  return '<span class="acct-box-c"><span class="k">' + esc(k) + '</span><span class="v">' + esc(v) + '</span></span>';
+}
+function ctBind() {
+  var list = $('#ctList');
+  list.addEventListener('click', function (e) {
+    var pin = e.target.closest('[data-pin]');
+    if (pin) {
+      e.stopPropagation();
+      var k = pin.getAttribute('data-pin'), i = CT.pinned.indexOf(k);
+      if (i > -1) CT.pinned.splice(i, 1); else CT.pinned.push(k);
+      localStorage.setItem('crm-v3-pin', JSON.stringify(CT.pinned));
+      ctRenderList();
+      toast(i > -1 ? '已取消置顶' : '已置顶');
+      return;
+    }
+    var it = e.target.closest('.ct-item');
+    if (!it) return;
+    CT.cur = it.getAttribute('data-key');
+    ctRenderList();
+  });
+  $('#ctSearch').addEventListener('input', function () { CT.kw = this.value.trim(); ctRenderList(); });
+  $('#ctFilter').addEventListener('click', function (e) {
+    var c = e.target.closest('.chip'); if (!c) return;
+    $$('.chip', this).forEach(function (x) { x.classList.remove('active'); });
+    c.classList.add('active');
+    CT.filter = c.getAttribute('data-f');
+    ctRenderList();
+  });
+  $('#ctSort').addEventListener('change', function () { CT.sort = this.value; ctRenderList(); });
+
+  $('#ctDetail').addEventListener('click', function (e) {
+    var d = e.target.closest('[data-dial]');
+    if (d) { openDial(d, d.getAttribute('data-dial')); return; }
+    var p = e.target.closest('[data-pin]');
+    if (p) {
+      var k = p.getAttribute('data-pin'), i = CT.pinned.indexOf(k);
+      if (i > -1) CT.pinned.splice(i, 1); else CT.pinned.push(k);
+      localStorage.setItem('crm-v3-pin', JSON.stringify(CT.pinned));
+      ctRenderList(); toast(i > -1 ? '已取消置顶' : '已置顶'); return;
+    }
+    var ed = e.target.closest('[data-edit]');
+    if (ed) { openContactDrawer(ed.getAttribute('data-edit')); return; }
+    var nt = e.target.closest('[data-note]');
+    if (nt) { openNoteDrawer(nt.getAttribute('data-note')); return; }
+  });
+}
+/* 拨号浮层 */
+function openDial(anchor, phone) {
+  var pop = $('#dialPop');
+  pop.innerHTML = '<div class="pop-label">选择拨号平台 · ' + esc(maskPhone(phone)) + '</div>'
+    + ['本机拨号', '数企', '中普云', '仟客'].map(function (p) {
+        return '<button class="pop-item" type="button" data-act="通过' + p + '拨号">' + p + '</button>';
+      }).join('')
+    + '<div class="pop-sep"></div>'
+    + '<button class="pop-item" type="button" data-act="发送短信">发送短信</button>'
+    + '<button class="pop-item" type="button" data-act="查看录音记录">录音记录</button>';
+  var r = anchor.getBoundingClientRect();
+  pop.classList.add('show');
+  var w = pop.offsetWidth;
+  pop.style.left = Math.max(10, Math.min(window.innerWidth - w - 10, r.left)) + 'px';
+  pop.style.top = (r.bottom + window.scrollY + 8) + 'px';
+  pop.style.position = 'absolute';
+}
+document.addEventListener('click', function (e) {
+  var pop = $('#dialPop');
+  if (!pop || !pop.classList.contains('show')) return;
+  if (!e.target.closest('#dialPop') && !e.target.closest('[data-dial]')) pop.classList.remove('show');
+});
+
+/* 联系人抽屉 */
+var TAGS = ['决策人', '主联系人', '付款方', '技术对接', '高频使用', '新线索', '待激活', '已开通APP'];
+function openContactDrawer(key) {
+  var units = ctUnits();
+  var u = key ? units.filter(function (x) { return x.key === key; })[0] : null;
+  $('#ctDrawerTitle').textContent = u ? '编辑联系人' : '新增联系人';
+  $('#ctFormWrap').innerHTML =
+      '<div class="form-err" id="ctErr"></div>'
+    + '<div class="form-row"><label>姓名<span class="req">*</span></label><input class="inp" id="fName" placeholder="请输入姓名" value="' + esc(u ? u.name : '') + '"></div>'
+    + '<div class="form-row"><label>手机号<span class="req">*</span><span class="hint">11 位数字</span></label><input class="inp" id="fPhone" placeholder="请输入手机号" value="' + esc(u ? u.phone : '') + '"></div>'
+    + '<div class="form-grid">'
+      + '<div class="form-row"><label>部门</label><input class="inp" id="fDept" placeholder="如 招投标部" value="' + esc(u ? u.dept : '') + '"></div>'
+      + '<div class="form-row"><label>职位</label><input class="inp" id="fTitle" placeholder="如 部门经理" value="' + esc(u ? u.title : '') + '"></div>'
+    + '</div>'
+    + '<div class="form-row"><label>标签</label><div class="tag-pick" id="fTags">'
+      + TAGS.map(function (t) {
+          var on = u && u.tags.indexOf(t) > -1 ? ' on' : '';
+          return '<button class="tp' + on + '" type="button">' + t + '</button>';
+        }).join('')
+      + '</div></div>'
+    + '<div class="form-row"><label>关联账户<span class="hint">选择账户即标记为已注册</span></label><select class="sel" id="fAcct" style="width:100%">'
+      + '<option value="">未注册（暂不关联账户）</option>'
+      + ACCTS.map(function (a) {
+          var sel = u && u.acctId === a.id ? ' selected' : '';
+          return '<option value="' + a.id + '"' + sel + '>' + a.id + '（' + a.name + ' · ' + a.levelText + '）</option>';
+        }).join('')
+      + '</select></div>'
+    + '<div class="form-row"><label>备注</label><textarea class="inp" id="fNote" placeholder="沟通要点、关注事项">' + esc(u ? u.note : '') + '</textarea></div>';
+
+  $('#fTags').addEventListener('click', function (e) {
+    var t = e.target.closest('.tp'); if (t) t.classList.toggle('on');
+  });
+  $('#ctSave').onclick = function () {
+    var name = $('#fName').value.trim(), phone = $('#fPhone').value.trim();
+    var err = $('#ctErr');
+    if (!name) { err.textContent = '姓名必填'; err.classList.add('show'); return; }
+    if (!/^1\d{10}$/.test(phone)) { err.textContent = '手机号需为 11 位数字'; err.classList.add('show'); return; }
+    var dup = CONTACTS.filter(function (c) { return c.phone === phone && (!u || c.name !== u.name); })[0]
+           || ACCTS.filter(function (a) { return a.phone === phone; })[0];
+    if (dup) { err.textContent = '该手机号已存在：' + dup.name + '，请勿重复添加'; err.classList.add('show'); return; }
+    err.classList.remove('show');
+    closeDrawer('ct');
+    toast('已保存：' + name + '（待接入后端）');
+  };
+  openDrawer('ct');
+}
+function openNoteDrawer(key) {
+  var units = ctUnits();
+  var u = units.filter(function (x) { return x.key === key; })[0];
+  $('#ctDrawerTitle').textContent = '写联系小计 · ' + (u ? u.name : '');
+  $('#ctFormWrap').innerHTML =
+      '<div class="form-row"><label>小计正文<span class="req">*</span></label><textarea class="inp" id="fText" placeholder="记录本次沟通要点"></textarea></div>'
+    + '<div class="form-row"><label>记录方式</label><select class="sel" id="fWay" style="width:100%">'
+      + ['电话', '微信', '上门', '会议', '邮件', '手动记录'].map(function (w) { return '<option>' + w + '</option>'; }).join('')
+      + '</select></div>'
+    + '<div class="form-row"><label>下次跟进日期<span class="hint">可选</span></label><input class="inp" type="date" id="fNext" value="2026-11-18"></div>'
+    + '<div class="mini-note">保存后将作为最新一条记入该联系人的「联系记录」，并刷新「最近沟通」时间。</div>';
+  $('#ctSave').onclick = function () {
+    if (!$('#fText').value.trim()) { toast('请填写小计正文'); return; }
+    closeDrawer('ct');
+    toast('小计已保存（待接入后端）');
+  };
+  openDrawer('ct');
+}
+
+/* 子页签（联系人视图 / 账户权限表） */
+(function () {
+  var wrap = $('#ctSubTabs'); if (!wrap) return;
+  wrap.addEventListener('click', function (e) {
+    var b = e.target.closest('.subtab'); if (!b) return;
+    $$('.subtab', wrap).forEach(function (x) { x.classList.remove('active'); });
+    b.classList.add('active');
+    var s = b.getAttribute('data-sub');
+    $('#sub-list').classList.toggle('active', s === 'list');
+    $('#sub-perm').classList.toggle('active', s === 'perm');
+  });
+})();
+
+/* ---------- 表格渲染 ---------- */
+function acctCell(id) {
+  var a = ACCT_MAP[id];
+  if (!a) return '<span class="acct-cell"><span class="ava">—</span><span><span class="l1">' + esc(id) + '</span></span></span>';
+  return '<span class="acct-cell"><span class="ava">' + esc(a.name.slice(0, 1)) + '</span>'
+    + '<span style="min-width:0"><span class="l1">' + esc(a.id) + '</span><span class="l2">' + esc(a.name) + ' · ' + esc(a.levelText.replace('会员', '')) + '</span></span></span>';
+}
+function renderPerm() {
+  var kw = ($('#permSearch') && $('#permSearch').value.trim().toLowerCase()) || '';
+  var lv = ($('#permLevel') && $('#permLevel').value) || '';
+  var st = ($('#permStatus') && $('#permStatus').value) || '';
+  var list = ACCTS.filter(function (a) {
+    if (lv && a.level !== lv) return false;
+    if (st && a.status !== st) return false;
+    if (!kw) return true;
+    return (a.id + ' ' + a.name + ' ' + a.levelText).toLowerCase().indexOf(kw) > -1;
+  });
+  var tagOf = function (a) {
+    if (a.level === 'free') return '<span class="tag tag-mute">免费</span>';
+    return a.status === '即将到期' ? '<span class="tag tag-warn">即将到期</span>' : '<span class="tag tag-success">生效中</span>';
+  };
+  var rows = list.map(function (a) {
+    return '<tr>'
+      + '<td>' + acctCell(a.id) + '</td>'
+      + '<td><span class="tag ' + (a.level === 'free' ? 'tag-mute' : 'tag-brand') + '">' + esc(a.levelText) + '</span></td>'
+      + '<td class="num">' + esc(a.reg.slice(0, 10)) + '</td>'
+      + '<td class="num">' + (a.expire || '—') + '</td>'
+      + '<td>' + tagOf(a) + '</td>'
+      + '<td class="right num strong">' + (a.days || '—') + '</td>'
+      + '<td class="num">' + esc(a.last) + '</td>'
+      + '</tr>';
+  }).join('');
+  var tb = $('#permTbody');
+  if (tb) { tb.innerHTML = rows || '<tr><td colspan="7" class="empty">没有符合条件的账户</td></tr>'; applyLimit('tblPerm'); }
+  var tb2 = $('#permTbody2');
+  if (tb2) {
+    tb2.innerHTML = list.map(function (a) {
+      return '<tr>'
+        + '<td>' + acctCell(a.id) + '</td>'
+        + '<td><span class="tag ' + (a.level === 'free' ? 'tag-mute' : 'tag-brand') + '">' + esc(a.levelText) + '</span></td>'
+        + '<td class="num">' + esc(a.reg.slice(0, 10)) + '</td>'
+        + '<td class="num">' + (a.expire || '—') + '</td>'
+        + '<td>' + tagOf(a) + '</td>'
+        + '<td class="right num strong">' + (a.days || '—') + '</td>'
+        + '<td class="num">' + esc(a.spend) + '</td>'
+        + '<td class="num">' + esc(a.last) + '</td>'
+        + '<td>' + (a.svc.app ? 'APP ' : '') + (a.svc.mini ? '小程序' : '') + ((!a.svc.app && !a.svc.mini) ? '—' : '') + '</td>'
+        + '</tr>';
+    }).join('') || '<tr><td colspan="9" class="empty">没有符合条件的账户</td></tr>';
+  }
+  var note = '共 ' + ACCTS.length + ' 个账户';
+  if (list.length !== ACCTS.length) note = '筛选出 ' + list.length + ' / 共 ' + ACCTS.length + ' 个账户';
+  if ($('#memCount')) $('#memCount').textContent = note;
+  if ($('#permCount2')) $('#permCount2').textContent = note;
+}
+function renderOrders() {
+  var sel = $('#ordPay');
+  var v = sel ? sel.value : '';
+  var list = ORDERS.filter(function (o) { return !v || o.pay === v; });
+  $('#ordTbody').innerHTML = list.map(function (o) {
+    var st = o.pay === '待支付' ? 'tag-danger' : (o.pay === '已生效' ? 'tag-mute' : 'tag-success');
+    var ops = o.ops.map(function (t) {
+      var cls = t === '退款' ? 'op-link danger' : 'op-link';
+      return '<button class="' + cls + '" type="button" data-op="' + t + '" data-no="' + o.no + '">' + t + '</button>';
+    }).join('');
+    return '<tr>'
+      + '<td><span class="tag tag-brand">' + esc(o.type) + '</span></td>'
+      + '<td>' + acctCell(o.acct) + '</td>'
+      + '<td class="mono">' + esc(o.no) + '</td>'
+      + '<td>' + esc(o.spec || '—') + '</td>'
+      + '<td><span class="tag ' + st + '">' + o.pay + '</span> <span class="text-muted" style="font-size:12px">' + esc(o.way) + '</span></td>'
+      + '<td class="right num strong">' + esc(o.amt) + '</td>'
+      + '<td class="num">' + esc(o.time) + '</td>'
+      + '<td><span class="op-links">' + ops + '</span></td>'
+      + '</tr>';
+  }).join('') || '<tr><td colspan="8" class="empty">没有符合条件的订单</td></tr>';
+  $('#ordCount').textContent = list.length === ORDERS.length ? '共 ' + ORDERS.length + ' 笔' : '筛选出 ' + list.length + ' / ' + ORDERS.length + ' 笔';
+  applyLimit('tblOrd');
+}
+function renderPoints() {
+  $('#ptsTbody').innerHTML = POINTS.map(function (p) {
+    var a = ACCT_MAP[p.acct];
+    return '<tr>'
+      + '<td class="num">' + esc(p.time.slice(5, 16)) + '</td>'
+      + '<td>' + esc(a ? a.name : p.acct) + '</td>'
+      + '<td><span class="tag ' + (p.type === '消耗' ? 'tag-mute' : (p.type === '充值' ? 'tag-success' : 'tag-info')) + '">' + p.type + '</span></td>'
+      + '<td class="right num strong" style="color:' + (p.delta > 0 ? 'var(--ok)' : 'var(--danger)') + '">' + (p.delta > 0 ? '+' : '') + p.delta.toLocaleString('en-US') + '</td>'
+      + '<td class="right num">' + p.bal + '</td>'
+      + '</tr>';
+  }).join('');
+  applyLimit('tblPts');
+}
+function renderUsage() {
+  $('#useTbody').innerHTML = USAGE.map(function (u) {
+    var a = ACCT_MAP[u.acct];
+    function n(x) { return x ? '<span class="num strong">' + x + '</span>' : '<span class="text-muted">—</span>'; }
+    return '<tr>'
+      + '<td>' + acctCell(u.acct) + '</td>'
+      + '<td class="right">' + n(u.s1) + '</td>'
+      + '<td class="right">' + n(u.s2) + '</td>'
+      + '<td class="right">' + n(u.s3) + '</td>'
+      + '<td class="right">' + n(u.s4) + '</td>'
+      + '<td>' + esc(u.term) + '</td>'
+      + '</tr>';
+  }).join('');
+  applyLimit('tblUse');
+}
+
+/* 订单操作 / 抽屉 */
+document.addEventListener('click', function (e) {
+  var b = e.target.closest ? e.target.closest('[data-op]') : null;
+  if (!b) return;
+  var op = b.getAttribute('data-op'), no = b.getAttribute('data-no');
+  if (op === '订单详情') { openOrderDrawer(no); return; }
+  toast('订单 ' + no + ' · ' + op + '（待接入）');
+});
+function openOrderDrawer(no) {
+  var o = ORDERS.filter(function (x) { return x.no === no; })[0]; if (!o) return;
+  var a = ACCT_MAP[o.acct];
+  $('#ordDrawerNo').innerHTML = '<b class="mono">' + esc(o.no) + '</b> · ' + esc(o.time);
+  $('#ordDrawerBody').innerHTML = '<div class="kv-rows">'
+    + kvRow('订单类型', esc(o.type)) + kvRow('规格', esc(o.spec || '—'))
+    + kvRow('会员账号', esc(o.acct) + (a ? '（' + esc(a.name) + '）' : ''))
+    + kvRow('支付状态', esc(o.pay) + ' · ' + esc(o.way))
+    + kvRow('开通金额', '<strong>' + esc(o.amt) + '</strong>')
+    + kvRow('业绩归属', esc(o.owner))
+    + kvRow('下单时间', esc(o.time))
+    + '</div><div class="mini-note" style="margin-top:14px">操作：' + o.ops.join(' / ') + '（原型演示，待接入业务系统）</div>';
+  openDrawer('ord');
+}
+
+/* ---------- 抽屉通用 ---------- */
+function openDrawer(name) {
+  $('#' + name + 'Mask').classList.add('show');
+  $('#' + name + 'Drawer').classList.add('show');
+  $('#' + name + 'Drawer').setAttribute('aria-hidden', 'false');
+}
+function closeDrawer(name) {
+  $('#' + name + 'Mask').classList.remove('show');
+  $('#' + name + 'Drawer').classList.remove('show');
+  $('#' + name + 'Drawer').setAttribute('aria-hidden', 'true');
+}
+document.addEventListener('click', function (e) {
+  var c = e.target.closest ? e.target.closest('[data-close]') : null;
+  if (c) { closeDrawer(c.getAttribute('data-close')); return; }
+  var m = e.target.classList && e.target.classList.contains('mask') ? e.target : null;
+  if (m) { m.classList.remove('show'); $$('.drawer.show').forEach(function (d) { d.classList.remove('show'); }); }
+});
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') {
+    $$('.mask.show').forEach(function (m) { m.classList.remove('show'); });
+    $$('.drawer.show').forEach(function (d) { d.classList.remove('show'); });
+    var dp = $('#dialPop'); if (dp) dp.classList.remove('show');
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault(); var t = $('#topSearch'); if (t) t.focus();
+  }
+});
+
+/* 更多操作抽屉 */
+(function () {
+  var GROUPS = [
+    { t: '商机与客户', items: ['商机工具', '相关账户', '转介绍客户', '推荐信息', '模拟客户', '同行业信息搜索', '客户中标记录'] },
+    { t: '合同与订单', items: ['生成合同', '查看订单', '在线开通会员', '创建增值服务订单', '查看优惠', '优惠券工具', '服务延期', '未到账预开通', '查看发票邮寄'] },
+    { t: '服务与协作', items: ['增值业务', '项目协助', '信息协助', '服务咨询', '销售协助', '添加广告'] },
+    { t: '资料与账户', items: ['上传文件', '补加联系人', '密码重置', '会员服务资料', '历史回执'] }
+  ];
+  var total = 0;
+  $('#moBody').innerHTML = GROUPS.map(function (g) {
+    total += g.items.length;
+    return '<div style="margin-bottom:6px">'
+      + '<div class="sub-h" style="border-radius:8px;background:transparent;padding:10px 4px">' + g.t + '<span class="s">' + g.items.length + ' 项</span></div>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
+      + g.items.map(function (it) {
+          return '<button class="btn" type="button" style="height:38px;justify-content:flex-start" data-act="' + it + '">' + it + '</button>';
+        }).join('')
+      + '</div></div>';
+  }).join('');
+  $('#moCount').textContent = total + ' 项';
+
+  $('#btnMoreOps').addEventListener('click', function () { openDrawer('mo'); });
+})();
+
+/* ---------- 全局弹层关闭 ---------- */
+document.addEventListener('click', function (e) {
+  var a = e.target.closest ? e.target.closest('.anchor-nav a') : null;
+  if (a) return;
+});
+
+/* ---------- 初始化 ---------- */
+ctBind();
+ctRenderList();
+renderPerm();
+renderOrders();
+renderPoints();
+renderUsage();
+['tblPerm', 'tblOrd', 'tblPts', 'tblUse', 'tblWin'].forEach(applyLimit);
+
+['permSearch', 'permLevel', 'permStatus'].forEach(function (id) {
+  var el = $('#' + id); if (el) el.addEventListener('input', renderPerm), el.addEventListener('change', renderPerm);
+});
+var ordPay = $('#ordPay'); if (ordPay) ordPay.addEventListener('change', renderOrders);
+var fab = $('#fabNote'); if (fab) fab.addEventListener('click', function () { openNoteDrawer(CT.cur); });
+</script>
+</body>
+</html>

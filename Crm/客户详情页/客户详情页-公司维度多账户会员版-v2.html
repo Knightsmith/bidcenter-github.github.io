@@ -238,6 +238,11 @@
   .ct-ava.lg { width: 44px; height: 44px; font-size: 16px; }
   .ct-d-name { font-size: 16px; font-weight: 600; color: #1a1f29; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .ct-d-sub { font-size: 14px; color: #3f4756; margin-top: 3px; }
+  /* 联系方式合并为头部一行（手机 / 微信 / 邮箱），不再在下方信息表重复 */
+  .ct-d-sub.ct-d-contact { display: flex; flex-wrap: wrap; gap: 5px 16px; align-items: center; margin-top: 6px; }
+  .ct-d-contact .cf { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
+  .ct-d-contact .cf-k { font-size: 12px; color: #98a2b3; flex-shrink: 0; }
+  .ct-d-contact .ct-na { color: #98a2b3; font-weight: 400; }
   .ct-d-actions { display: flex; gap: 7px; margin-left: auto; flex-shrink: 0; }
   .ct-btn { display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 10px; border: 1px solid var(--border);
     background: #fff; color: #3f4756; border-radius: 6px; font-size: 14px; font-weight: 500; cursor: pointer; white-space: nowrap; }
@@ -434,6 +439,12 @@
 .ee-ntag button { border: none; background: transparent; color: #7f95c0; cursor: pointer; font-size: 13px; line-height: 1; padding: 0; font-family: inherit; }
 .ee-ntag button:hover { color: var(--danger); }
 .ee-row > .ee-add { height: 35px; padding: 0 14px; margin-left: 0; flex: none; }
+.ee-ntag .pen { display: inline-flex; align-items: center; border: none; background: transparent; color: #7f95c0; cursor: pointer; padding: 0; font-family: inherit; }
+.ee-ntag .pen:hover { color: var(--primary); }
+.ee-ntag .pen svg { width: 12px; height: 12px; }
+.ee-ntag input { width: 168px; border: none; background: #fff; border-radius: 4px; box-shadow: 0 0 0 1px #cfe0ff; font-size: 13px; font-family: inherit; font-weight: 600; color: var(--text); padding: 1px 5px; outline: none; }
+.ee-cnt { font-weight: 400; font-size: 12px; color: #8a93a1; margin-left: 6px; }
+.ee-empty { font-size: 12.5px; color: #9aa3b0; padding: 6px 0; }
   .ee-list { border: 1px solid var(--border); border-radius: 7px; overflow-y: auto; max-height: 250px; margin-top: 6px; }
   .ee-li { display: flex; align-items: center; gap: 9px; padding: 8px 11px; border-bottom: 1px solid #f0f2f6; background: #fff; cursor: pointer; }
   .ee-li:last-child { border-bottom: none; }
@@ -773,6 +784,23 @@
   .score-chip b { font-size: 14px; font-weight: 700; color: #0b3a9e; }
   .score-chip em { font-style: normal; font-size: 12px; font-weight: 500; color: #3f4756; }
   .hero-tags { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  /* 重度使用标签 + 悬浮提示 */
+  .tag-use { position: relative; cursor: help; background: #e8f7f5; color: #0e8074; border-color: #3f4756; }
+  .tag-use::after {
+    content: attr(data-tip);
+    position: absolute; left: 50%; top: calc(100% + 7px);
+    transform: translateX(-50%) translateY(-3px);
+    white-space: pre; width: max-content; max-width: 300px; text-align: left;
+    padding: 6px 9px; border-radius: 6px;
+    background: rgba(24, 30, 40, .94); color: #fff;
+    font-size: 12px; font-weight: 500; line-height: 1.65;
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity .14s ease, transform .14s ease, visibility .14s;
+    box-shadow: 0 6px 18px rgba(20, 30, 50, .22); z-index: 80;
+  }
+  .tag-use:hover::after, .tag-use:focus-visible::after { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
+  /* 合作中：去掉外框，仅保留状态文字 */
+  .tag.is-plain { background: transparent; border-color: transparent; padding-left: 0; padding-right: 0; }
   .tag {
     display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 4px;
     font-size: 14px; background: #f4f6f9; color: #333a47; border: 1px solid var(--border); white-space: nowrap;
@@ -1308,8 +1336,9 @@
               <div class="hero-tags">
                 <span class="grade-badge" title="客户意向等级：S 级（极高意向，与工作台同一套 AA / A / B / C / D / E / S / N / K 九档口径）">S<i>级</i></span>
                 <span class="score-chip" title="客户评分 92 / 100（优质程度）：登录活跃度 23 + 信息完善程度 18 + 搜索与订阅 14 + 企业监控与申请 15 + 信息查看与导出 13 + 付费贡献 9">客户评分 <b>92</b><em>/100</em></span>
+                <span class="tag tag-use" tabindex="0" data-tip="近 7 天检索 464 次&#10;查看信息 4,562 条（近一个月）">重度使用</span>
                 <span class="tag tag-alert" title="客户投诉 1 条待处理：2026-11-09 反馈企情数据延迟，承诺 11-16 前回复处理方案">投诉 1</span>
-                <span class="tag tag-success">合作中</span>
+                <span class="tag tag-success is-plain" title="近 30 天有付费订单，处于合作期">合作中</span>
                 <span class="tag tag-warning">近 30 天 3 次待跟进</span>
               </div>
             </div>
@@ -1379,40 +1408,7 @@
               <div class="card" id="cardOv">
                 <div class="card-body">
 
-                  <div class="ov-kpis">
-                    <div class="ov-kpi is-good has-pop" tabindex="0" aria-describedby="kpiPopIntent">
-                      <div class="k"><span class="kn">客户意向</span><span class="kd">评分 92 / 100</span></div>
-                      <div class="v">S 级 · 极高</div>
-                      <div class="ov-kpi-pop" id="kpiPopIntent" role="tooltip">
-                        <div class="ov-kpi-pop-h"><b>客户评分 92 / 100</b><span class="tag">优质客户</span><span class="hint">综合得分 ≥ 85 分判定为优质客户</span></div>
-                        <table>
-                          <colgroup><col style="width:88px"><col style="width:64px"><col style="width:44px"><col></colgroup>
-                          <thead><tr><th>评分维度</th><th>得分</th><th>权重</th><th>评分依据</th></tr></thead>
-                          <tbody>
-                            <tr><th>登录活跃度</th><td class="num">23 <span>/ 25</span></td><td class="w">25%</td><td>近 30 天登录 82 次，13 个账户中 6 个近 7 天有登录（免费账户同样计分）</td></tr>
-                            <tr><th>信息完善程度</th><td class="num">18 <span>/ 20</span></td><td class="w">20%</td><td>手机号已绑定 11 个账户，企业信息 9 项已补全，关键词组 12 组覆盖行业 / 地区 / 资质（免费账户同样计分）</td></tr>
-                            <tr><th>搜索与订阅</th><td class="num">14 <span>/ 15</span></td><td class="w">15%</td><td>近 7 天搜索 464 次，订阅关键词 12 组，推送开启 10 个账户（免费账户可用）</td></tr>
-                            <tr><th>企业监控与申请</th><td class="num">15 <span>/ 15</span></td><td class="w">15%</td><td>监控企业 18 家，近 30 天申请监控信息 6 次（免费账户可用）</td></tr>
-                            <tr><th>信息查看与导出</th><td class="num">13 <span>/ 15</span></td><td class="w">15%</td><td>近一个月解锁查看 4,562 条、导出报告 9 份（付费专属：免费账户不可查看信息、不可导出）</td></tr>
-                            <tr><th>付费贡献</th><td class="num">9 <span>/ 10</span></td><td class="w">10%</td><td>累计实收 ¥38,600.00，付费账户 3 / 13，主账号 VIP</td></tr>
-                            <tr class="sum"><th>综合得分</th><td class="num">92 <span>/ 100</span></td><td class="w">—</td><td>优质程度判定为 <strong>优质客户</strong>（≥ 85 分）</td></tr>
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
-                    <div class="ov-kpi" title="使用粘性：重度使用。近 7 天有检索行为的账户占比高，检索与查看动作连续，非试用型用户">
-                      <div class="k"><span class="kn">使用粘性</span><span class="kd">近 7 天检索 464 次</span></div>
-                      <div class="v">重度使用</div>
-                    </div>
-                    <div class="ov-kpi is-blue" title="近一个月解锁查看的信息条数，含招标公告、中标结果、拟在建项目等（付费账户才可查看详情）">
-                      <div class="k"><span class="kn">近一个月查看信息数量</span><span class="kd">近一月累计</span></div>
-                      <div class="v">4,562 条</div>
-                    </div>
-                    <div class="ov-kpi is-warn" title="近 30 天有登录 / 检索 / 查看行为的账户数 ÷ 账户总数；13 个账户中 6 个近 7 天有登录，其余 7 个待唤醒，活跃集中在陈涛、王燕等付费账户">
-                      <div class="k"><span class="kn">近 30 天活跃账户</span><span class="kd">活跃率 46.2%</span></div>
-                      <div class="v">6<em>/ 13</em></div>
-                    </div>
-                  </div>
+                  
 
                   <!-- 客户基本盘 · 生命周期与订阅（无标题，位于续费账户之上） -->
                   <div class="ov-basic-tb">
@@ -2041,6 +2037,9 @@
       </div>
       <div class="ee-name-tags" id="eeNameTags"></div>
       <div class="ee-err" id="eeNameErr">请填写新的企业名称</div>
+      <div class="dr-label" id="eeAliasLabel">企业已有别称 / 关联企业 <span class="ee-cnt" id="eeAliasCnt">3 个</span></div>
+      <div class="ee-name-tags" id="eeAliasList"></div>
+      <div class="ee-err" id="eeAliasErr">名称不能为空</div>
       <div class="dr-label">证明材料 <span class="req">*</span></div>
       <label class="ee-up" for="eeNameFile">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5-5 5 5"/><path d="M12 5v13"/></svg>
@@ -2820,7 +2819,7 @@ function ctActHtml(u) {
 }
 function ctItemHtml(u) {
   var pinned = ctIsPin(u.key);
-  var phoneTxt = u.phone || u.acctId || '—';
+  var phoneTxt = ctPrimaryTel(u) || u.acctId || '—';
   return '<div class="ct-item' + (u.key === ctCurKey ? ' active' : '') + (pinned ? ' pinned' : '') + (u.kind === 'contact' ? ' unreg' : '') + '" data-ct="' + u.key + '">'
     + '<div class="ct-ava">' + ctEsc(ctInitial(u.name)) + '</div>'
     + '<div class="ct-main">'
@@ -2840,7 +2839,7 @@ function ctRenderList() {
     if (ctFilterMode === 'acct' && u.kind !== 'acct') return false;
     if (ctFilterMode === 'contact' && u.kind !== 'contact') return false;
     if (!kw) return true;
-    var hay = [u.name, u.phone, u.raw, u.acctId, u.dept, u.title, u.wechat, u.email, (u.tags || []).join(''), u.lvlText].join('').toLowerCase();
+    var hay = [u.name, ctPrimaryTel(u), u.phone, u.raw, u.acctId, u.acctNo, u.dept, u.title, u.wechat, u.email, (u.tags || []).join(''), u.lvlText].join('').toLowerCase();
     return hay.indexOf(kw) >= 0;
   });
   var curSwitched = false;
@@ -2877,43 +2876,57 @@ function ctFitHeight() {
 }
 
 /* ---------- 右栏详情 ---------- */
+function ctPrimaryTel(u) {
+  /* 头部与列表统一取「能打通的手机号」：联系人档案优先，其次账户注册手机 */
+  return u.phone || (u.a && u.a.rphone) || '';
+}
 function ctAcctBoxHtml(u) {
   var a0 = u.a;
-  var nameTxt = ctEsc(u.name || '—');
-  var regPhoneTxt = (a0 && a0.rphone) ? ctTelHtml(a0.rphone, u.name) : '<span class="ct-na">未留手机号</span>';
-  var contactPhoneTxt = ctTelHtml(u.phone || (a0 && a0.phone) || '—', u.name);
-  var secVal = a0 ? ctSecurePhone(a0) : '';
-  var secureTxt = secVal ? ctEsc(secVal) : '<span class="ct-na">—</span>';
-  var svcHtml = '<div class="ct-acct-svc">'
-    + '<div class="svc-label">平台绑定状态</div>'
-    + '<div class="svc-row">'
-    +   svcChip('标讯助手公众号', a0 ? a0.svc.assist : '', '已关注', '未关注')
-    +   svcChip('会员服务公众号', a0 ? a0.svc.member : '', '已绑定', '未绑定')
-    +   svcChip('APP', a0 ? a0.svc.app : '', '已登录', '未登录', 'app')
-    +   svcChip('小程序', a0 ? a0.svc.mini : '', '已登录', '未登录', 'app')
-    + '</div>'
-    + '</div>';
+  var headTel = ctPrimaryTel(u);
   if (!a0) {
+    /* 未注册：姓名与手机号头部已展示，此处只保留「暂无信息 + 邀请」动作 */
     return '<div class="ct-acct-box">'
-      + '<div class="ct-acct-head">平台账户信息'
-      +   '<span class="cnt" style="background:#f0f2f5;color:#3f4756">未注册</span>'
-      +   '<span class="ml-auto ct-unreg-flag">未注册平台账号</span>'
-      + '</div>'
-      + '<div class="ct-acct-grid">'
-      +   '<div class="ct-acct-grp">账号信息</div>'
-      +   '<div class="ct-acct-cell span2"><span class="k">账户名称</span><span class="v">' + nameTxt + '</span></div>'
-      +   '<div class="ct-acct-cell span2"><span class="k">联系电话</span><span class="v mono">' + contactPhoneTxt + '</span></div>'
-      + '</div>'
-      + '<div class="ct-acct-none"><span class="ct-unreg-flag">该联系人尚未注册平台账号，暂无会员与绑定信息</span>'
+      + '<div class="ct-acct-head">平台账户信息</div>'
+      + '<div class="ct-acct-none"><span class="ct-unreg-flag">暂无会员与绑定信息</span>'
       + '<button class="ct-invite" type="button" id="btnInvite">发送注册邀请</button></div>'
-      + svcHtml;
+      + '</div>';
   }
-  var a = a0;
   var statTag = u.lvlFree ? '<span class="tag">免费未开通</span>'
     : (u.status === '即将到期' ? '<span class="tag tag-danger">' + u.days + ' 天后到期</span>'
     : '<span class="tag tag-success">' + ctEsc(u.status) + '</span>');
   var expireTxt = u.expire ? u.expire + (u.days ? '（剩 ' + u.days + ' 天）' : '') : '未开通';
-  /* 13 项按功能分三组：账号信息 / 会员与付费 / 注册与活跃 */
+  /* 账号信息：登录账号必显；注册手机 / 密保手机只在不与头部手机号、登录账号重复时出现 */
+  var acctCells = [{ k: '登录账号', v: ctEsc(u.acctId || '—'), mono: true }];
+  var rD = ctDigits(a0.rphone || ''), lD = ctDigits(u.acctId || ''), hD = ctDigits(headTel || '');
+  if (rD && rD !== lD && rD !== hD) {
+    acctCells.push({ k: '注册手机', v: ctTelHtml(a0.rphone, u.name), mono: true });
+  }
+  if (a0.secure) acctCells.push({ k: '密保手机', v: ctEsc(ctSecurePhone(a0)), mono: true });
+  /* 会员类型 / 账户状态 / 账户 ID 已在框标题栏展示，网格内不再重复 */
+  var payCells = [
+    { k: '会员到期', v: ctEsc(expireTxt) },
+    { k: '累计消费', v: ctEsc(u.spend || '—') }
+  ];
+  var actCells = [
+    { k: '注册时间', v: ctEsc(u.reg || '—') },
+    { k: '最近登录', v: ctEsc(u.last || '—') + (u.terminal && u.terminal !== '—' ? ' · ' + ctEsc(u.terminal) : '') }
+  ];
+  function ctGrp(title, cells) {
+    if (cells.length % 2 === 1) cells[cells.length - 1].span = true;
+    return '<div class="ct-acct-grp">' + title + '</div>' + cells.map(function (c) {
+      return '<div class="ct-acct-cell' + (c.span ? ' span2' : '') + '"><span class="k">' + c.k
+        + '</span><span class="v' + (c.mono ? ' mono' : '') + '">' + c.v + '</span></div>';
+    }).join('');
+  }
+  var svcHtml = '<div class="ct-acct-svc">'
+    + '<div class="svc-label">平台绑定状态</div>'
+    + '<div class="svc-row">'
+    +   svcChip('标讯助手公众号', a0.svc.assist, '已关注', '未关注')
+    +   svcChip('会员服务公众号', a0.svc.member, '已绑定', '未绑定')
+    +   svcChip('APP', a0.svc.app, '已登录', '未登录', 'app')
+    +   svcChip('小程序', a0.svc.mini, '已登录', '未登录', 'app')
+    + '</div>'
+    + '</div>';
   return '<div class="ct-acct-box">'
     + '<div class="ct-acct-head">平台账户信息'
     +   '<span class="cnt mono">' + ctEsc(u.acctNo || '—') + '</span>'
@@ -2921,24 +2934,12 @@ function ctAcctBoxHtml(u) {
     +   '<span class="ml-auto">' + statTag + '</span>'
     + '</div>'
     + '<div class="ct-acct-grid">'
-    +   '<div class="ct-acct-grp">账号信息</div>'
-    +   '<div class="ct-acct-cell span2"><span class="k">账户名称</span><span class="v">' + nameTxt + '</span></div>'
-    +   '<div class="ct-acct-cell"><span class="k">账户 ID</span><span class="v mono">' + ctEsc(u.acctNo || '—') + '</span></div>'
-    +   '<div class="ct-acct-cell"><span class="k">登录账号</span><span class="v mono">' + ctEsc(u.acctId || '—') + '</span></div>'
-    +   '<div class="ct-acct-cell"><span class="k">注册手机号</span><span class="v mono">' + regPhoneTxt + '</span></div>'
-    +   '<div class="ct-acct-cell"><span class="k">密保手机</span><span class="v mono">' + secureTxt + '</span></div>'
-    +   '<div class="ct-acct-grp">会员与付费</div>'
-    +   '<div class="ct-acct-cell"><span class="k">会员类型</span><span class="v">' + ctEsc(u.lvlText) + '</span></div>'
-    +   '<div class="ct-acct-cell"><span class="k">账户状态</span><span class="v">' + ctEsc(u.status || '—') + '</span></div>'
-    +   '<div class="ct-acct-cell"><span class="k">会员到期</span><span class="v">' + ctEsc(expireTxt) + '</span></div>'
-    +   '<div class="ct-acct-cell"><span class="k">累计消费</span><span class="v">' + ctEsc(u.spend || '—') + '</span></div>'
-    +   '<div class="ct-acct-grp">注册与活跃</div>'
-    +   '<div class="ct-acct-cell"><span class="k">注册时间</span><span class="v">' + ctEsc(u.reg || '—') + '</span></div>'
-    +   '<div class="ct-acct-cell"><span class="k">最近登录</span><span class="v">' + ctEsc(u.last || '—') + '</span></div>'
-    +   '<div class="ct-acct-cell"><span class="k">进入终端</span><span class="v">' + ctEsc(u.terminal || '—') + '</span></div>'
-    +   '<div class="ct-acct-cell"><span class="k">联系电话</span><span class="v mono">' + contactPhoneTxt + '</span></div>'
+    +   ctGrp('账号信息', acctCells)
+    +   ctGrp('会员与付费', payCells)
+    +   ctGrp('注册与活跃', actCells)
     + '</div>'
-    + svcHtml;
+    + svcHtml
+    + '</div>';
 }
 
   function ctDetailHtml(u) {
@@ -2956,27 +2957,31 @@ function ctAcctBoxHtml(u) {
       + (g.next ? '<div class="ct-log-next">' + ctEsc(g.next) + '</div>' : '')
       + '</div>';
   }).join('');
+  /* 联系方式只在头部出现一次：手机号（可拨打）· 微信 · 邮箱 */
+  var tel = ctPrimaryTel(u);
+  var contactBits = [];
+  contactBits.push('<span class="cf"><span class="cf-k">手机</span>'
+    + (tel ? ctTelHtml(tel, u.name) : '<span class="ct-na">未留</span>') + '</span>');
+  if (u.wechat) contactBits.push('<span class="cf"><span class="cf-k">微信</span>' + ctEsc(u.wechat) + '</span>');
+  if (u.email) contactBits.push('<span class="cf"><span class="cf-k">邮箱</span>' + ctEsc(u.email) + '</span>');
+  /* 沟通结论类信息：最近沟通 + 备注（其余身份/账户字段已在头部与账户框展示） */
+  var rows = '';
+  if (u.lastContact) rows += '<tr><th class="k">最近沟通</th><td class="v">' + ctEsc(u.lastContact) + '</td></tr>';
+  if (u.note) rows += '<tr><th class="k">备注</th><td class="v">' + ctEsc(u.note) + '</td></tr>';
 
   return '<div class="ct-d-head">'
     + '<div class="ct-ava lg">' + ctEsc(ctInitial(u.name)) + '</div>'
     + '<div class="flex-1">'
     +   '<div class="ct-d-name">' + ctEsc(u.name) + tags + kindHtml + '</div>'
     +   '<div class="ct-d-sub">' + ctEsc(u.dept) + ' · ' + ctEsc(u.title) + '</div>'
-    +   '<div class="ct-d-sub">' + ctTelHtml(u.phone || u.acctId || '—', u.name) + (u.email ? ' · ' + ctEsc(u.email) : '') + '</div>'
+    +   '<div class="ct-d-sub ct-d-contact">' + contactBits.join('') + '</div>'
     + '</div>'
     + '<div class="ct-d-actions">'
     +   '<button class="ct-btn' + (pinned ? ' on' : '') + '" type="button" id="btnPinCur">' + CT_SVG_PIN + (pinned ? '已置顶' : '置顶') + '</button>'
     +   '<button class="ct-btn" type="button" id="btnEditCur">' + CT_SVG_EDIT + (u.p ? '编辑' : '补录联系人') + '</button>'
     + '</div>'
     + '</div>'
-    + '<table class="kvt"><colgroup><col style="width:96px"><col></colgroup><tbody>'
-    +   '<tr><th class="k">手机号</th><td class="v mono">' + ctTelHtml(u.phone || '—', u.name) + '</td></tr>'
-    +   '<tr><th class="k">微信</th><td class="v">' + ctEsc(u.wechat || '—') + '</td></tr>'
-    +   '<tr><th class="k">部门 / 职位</th><td class="v">' + ctEsc(u.dept) + ' · ' + ctEsc(u.title) + '</td></tr>'
-    +   '<tr><th class="k">邮箱</th><td class="v">' + ctEsc(u.email || '—') + '</td></tr>'
-    +   '<tr><th class="k">最近沟通</th><td class="v">' + ctEsc(u.lastContact || '—') + '</td></tr>'
-    +   '<tr><th class="k">备注</th><td class="v">' + ctEsc(u.note || '—') + '</td></tr>'
-    + '</tbody></table>'
+    + (rows ? '<table class="kvt"><colgroup><col style="width:96px"><col></colgroup><tbody>' + rows + '</tbody></table>' : '')
     + ctAcctBoxHtml(u)
     + '<div class="ct-logs">'
     +   '<div class="ct-logs-head">联系记录 <span class="cnt">' + (u.logs || []).length + '</span></div>'
@@ -3559,6 +3564,90 @@ function ctSave() {
   var kind = 'rename';
   var aliasNames = [];
 
+  /* 企业已有别称 / 关联企业 */
+  var ORIGIN_ALIAS = ['大土豆建设', '大土豆建工集团', '浙江大土豆控股有限公司'];
+  var ORIGIN_SNAP = ORIGIN_ALIAS.slice();
+  var aliasListEl = document.getElementById('eeAliasList');
+  var aliasCntEl = document.getElementById('eeAliasCnt');
+  var aliasErrEl = document.getElementById('eeAliasErr');
+  var editing = -1;
+  var RENAMED = [];
+
+  function aliasMsg(t) {
+    if (!aliasErrEl) return;
+    aliasErrEl.textContent = t;
+    aliasErrEl.classList.add('show');
+  }
+  function aliasClear() { if (aliasErrEl) aliasErrEl.classList.remove('show'); }
+
+  function renderOrigin() {
+    if (!aliasListEl) return;
+    if (aliasCntEl) aliasCntEl.textContent = ORIGIN_ALIAS.length + ' 个';
+    if (!ORIGIN_ALIAS.length) {
+      aliasListEl.innerHTML = '<span class="ee-empty">暂无别称或关联企业</span>';
+      return;
+    }
+    aliasListEl.innerHTML = ORIGIN_ALIAS.map(function (n, i) {
+      if (i === editing) {
+        return '<span class="ee-ntag"><input type="text" maxlength="60" value="' + n.replace(/"/g, '&quot;') + '" data-edit="' + i + '"></span>';
+      }
+      return '<span class="ee-ntag">' + n +
+        '<button type="button" class="pen" data-pen="' + i + '" aria-label="修改">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>' +
+        '<button type="button" data-del="' + i + '" aria-label="删除">×</button></span>';
+    }).join('');
+  }
+
+  function saveEdit() {
+    if (editing < 0 || !aliasListEl) return;
+    var inp = aliasListEl.querySelector('[data-edit]');
+    var i = editing;
+    editing = -1;
+    if (!inp) { renderOrigin(); return; }
+    var v = inp.value.trim();
+    if (!v) { aliasMsg('别称 / 关联企业名称不能为空'); renderOrigin(); return; }
+    var all = ORIGIN_ALIAS.concat(aliasNames);
+    all.splice(i, 1);
+    if (all.indexOf(v) > -1) { aliasMsg('「' + v + '」已存在，请勿重复'); renderOrigin(); return; }
+    if (ORIGIN_ALIAS[i] !== v) RENAMED.push({ from: ORIGIN_ALIAS[i], to: v });
+    ORIGIN_ALIAS[i] = v;
+    aliasClear();
+    renderOrigin();
+  }
+
+  if (aliasListEl) aliasListEl.addEventListener('click', function (e) {
+    var el = e.target.closest ? e.target : null;
+    if (!el) return;
+    var pen = e.target.closest('[data-pen]');
+    var del = e.target.closest('[data-del]');
+    if (pen) {
+      editing = Number(pen.getAttribute('data-pen'));
+      renderOrigin();
+      var inp = aliasListEl.querySelector('[data-edit]');
+      if (inp) { inp.focus(); inp.select(); }
+      return;
+    }
+    if (del) {
+      var i = Number(del.getAttribute('data-del'));
+      var nm = ORIGIN_ALIAS[i];
+      ORIGIN_ALIAS.splice(i, 1);
+      editing = -1;
+      renderOrigin();
+      aliasClear();
+      if (typeof toast === 'function') toast('已移除「' + nm + '」，提交后生效');
+    }
+  });
+  if (aliasListEl) {
+    aliasListEl.addEventListener('keydown', function (e) {
+      if (!e.target.matches('[data-edit]')) return;
+      if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); saveEdit(); }
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); editing = -1; renderOrigin(); aliasClear(); }
+    });
+    aliasListEl.addEventListener('focusout', function (e) {
+      if (e.target.matches('[data-edit]')) setTimeout(saveEdit, 80);
+    });
+  }
+
   function paintAlias() {
     if (!nameTagsEl) return;
     nameTagsEl.innerHTML = aliasNames.map(function (n, i) {
@@ -3572,6 +3661,7 @@ function ctSave() {
     if (!v) { nameErrEl.textContent = '请先输入别称或关联企业名称，再点「添加」'; nameErrEl.classList.add('show'); return; }
     if (v.length > 60) { nameErrEl.textContent = '单个名称不超过 60 个字'; nameErrEl.classList.add('show'); return; }
     if (aliasNames.indexOf(v) > -1) { nameErrEl.textContent = '「' + v + '」已在列表中'; nameErrEl.classList.add('show'); return; }
+    if (ORIGIN_ALIAS.indexOf(v) > -1) { nameErrEl.textContent = '「' + v + '」已是该企业的别称/关联企业'; nameErrEl.classList.add('show'); return; }
     if (aliasNames.length >= 10) { nameErrEl.textContent = '单次最多添加 10 个名称'; nameErrEl.classList.add('show'); return; }
     aliasNames.push(v);
     addInput.value = '';
@@ -3597,12 +3687,16 @@ function ctSave() {
       if (addInput) addInput.placeholder = cfg.ph;
       if (nameErrEl) { nameErrEl.textContent = '请至少添加一个别称或关联企业名称'; nameErrEl.classList.remove('show'); }
       paintAlias();
+      editing = -1;
+      renderOrigin();
     } else {
       if (nameSingle) nameSingle.style.display = '';
       if (nameMulti) nameMulti.style.display = 'none';
       if (nameInput) nameInput.placeholder = cfg.ph;
       if (aliasNames.length) { aliasNames = []; paintAlias(); }
       if (nameErrEl) { nameErrEl.textContent = '请填写新的企业名称'; nameErrEl.classList.remove('show'); }
+      editing = -1;
+      renderOrigin();
     }
   }
   if (kindsEl) kindsEl.addEventListener('click', function (e) {
@@ -3681,6 +3775,22 @@ function ctSave() {
   /* ---------- 打开 / 关闭 ---------- */
   function eeOpen() {
     if (okEl) okEl.classList.remove('show');
+    /* 丢弃上次未提交的编辑状态：别称列表回滚到基线，清空输入与附件 */
+    ORIGIN_ALIAS = ORIGIN_SNAP.slice();
+    RENAMED = [];
+    editing = -1;
+    aliasNames = [];
+    files.length = 0;
+    if (filesEl) filesEl.innerHTML = '';
+    if (fileInput) fileInput.value = '';
+    if (nameInput) nameInput.value = '';
+    if (addInput) addInput.value = '';
+    var nErr0 = document.getElementById('eeNameErr');
+    var fErr0 = document.getElementById('eeNameFileErr');
+    if (nErr0) nErr0.classList.remove('show');
+    if (fErr0) fErr0.classList.remove('show');
+    if (aliasErrEl) aliasErrEl.classList.remove('show');
+    renderOrigin();
     applyKind();
     mask.classList.add('show');
     drawer.classList.add('show');
@@ -3712,6 +3822,7 @@ function ctSave() {
     var fileErr = document.getElementById('eeNameFileErr');
 
     if (curTab === 'name') {
+      if (editing > -1) saveEdit();
       var bad = false;
       var okName = false;
 
@@ -3728,7 +3839,9 @@ function ctSave() {
       if (bad) return;
 
       if (kind === 'alias') {
-        finish('已提交新增 ' + aliasNames.length + ' 个别称/关联企业：' + aliasNames.join('、'));
+        var addedList = aliasNames.slice();
+        Array.prototype.forEach.call(addedList, function (n) { if (ORIGIN_ALIAS.indexOf(n) < 0) ORIGIN_ALIAS.push(n); });
+        finish('已提交新增 ' + addedList.length + ' 个别称/关联企业：' + addedList.join('、'));
         aliasNames = [];
         paintAlias();
         if (addInput) addInput.value = '';
@@ -3738,9 +3851,24 @@ function ctSave() {
         var heroTitle = document.querySelector('.hero-title');
         if (coName) coName.textContent = val;
         if (heroTitle) heroTitle.textContent = val;
-        finish('修改企业名称「' + val + '」已提交');
+        var rnTos = RENAMED.map(function (r) { return r.to; });
+        var rnFroms = RENAMED.map(function (r) { return r.from; });
+        var addCnt = ORIGIN_ALIAS.filter(function (x) { return ORIGIN_SNAP.indexOf(x) < 0 && rnTos.indexOf(x) < 0; }).length;
+        var delCnt = ORIGIN_SNAP.filter(function (x) { return ORIGIN_ALIAS.indexOf(x) < 0 && rnFroms.indexOf(x) < 0; }).length;
+        var rnTxt = RENAMED.map(function (r) { return '「' + r.from + '」改「' + r.to + '」'; }).join('、');
+        var parts = [];
+        if (rnTxt) parts.push(rnTxt);
+        if (addCnt) parts.push('新增 ' + addCnt + ' 项');
+        if (delCnt) parts.push('移除 ' + delCnt + ' 项');
+        var extra = parts.length ? '；别称更新：' + parts.join('、') : '';
+        finish('修改企业名称「' + val + '」已提交' + extra);
         nameInput.value = '';
       }
+      ORIGIN_SNAP = ORIGIN_ALIAS.slice();
+      RENAMED = [];
+      editing = -1;
+      renderOrigin();
+      aliasClear();
     } else if (curTab === 'merge') {
       if (!mergeOk) { queryMerge(); return; }
       finish('合并企业 ' + (mergeId.value || '').trim().toUpperCase() + ' → C20240118-0037 已提交');
